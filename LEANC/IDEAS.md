@@ -132,3 +132,53 @@
 - §5.4: the step "U_w(s) ≥ Lo" is inside `core_B`'s proof but not exported; a public `U_ge_of_flat` in
   `Core/Generic` would save the crude and exact packages a copy (the crude package now has one in `Crude/Main`).
 - The crude error constant has slack: the Lean proof gives |ϑ| ≤ 324490·D/√w (blueprint: 4·10⁵).
+
+## Runner X1 (2026-12-11)
+
+- Lemma 8.1 (b), lower bound: the written double series and D8's `Real.abs_log_sub_add_sum_range_le` are both
+  avoidable: e^{−u−(2/3)u²} ≤ 1 − u for 0 ≤ u ≤ 1/4 follows from e^t ≥ 1 + t + t²/2 and the polynomial
+  (1 − u)(1 + t + t²/2) − 1 = u²(1/6 − u/2 − 4u²/9 − 2u³/9) ≥ 0 (t = u + 2u²/3). One line of `nlinarith`.
+- Lemma 8.1 end (N21): the monotonicity argument by logarithmic derivatives is unnecessary: 2^{−N} ≤ e^{−0.4111N}
+  (ln 2 > 0.4111) and e^{0.4111N} ≥ (0.4111N)⁸/8! ≥ 304N² for N ≥ 64 give N·(ε_U* − 0.2001/N) ≤ 3N²e^{−0.4111N}
+  ≤ 0.0099. The written proof could say this in two lines.
+- 𝒟 is a trigonometric polynomial on [−1/2, 1/2] (𝒟 = Σ_y U_1(y)cos(2πθ(y − c_1))): continuity at 0 and every
+  integrability side goal come for free; no removable-singularity argument is needed.
+
+## Runner X2, 2026-12-11
+
+- Lemma 7.4 (a): x₀(g) exists by the intermediate value theorem on [3g − 4, e^g − 4] (φ_g(e^g − 4) = e^g − 4 − 3g² ≥ 0
+  from e^g ≥ g⁴/24, g ≥ 10); no limit φ_g(x)/x → 1 and no derivative are needed (monotonicity from ln t < t − 1).
+- Proposition 7.5, small sums: 2^{1/3} need not appear: from X³ ≤ 2T and 1.26³ ≥ 2 one gets X ≤ 1.26·T^{1/3} directly;
+  with r = 2^{−2/3} ≤ 0.63 (0.63³ ≥ 1/4) the constant is 2·1.26/0.37 ≤ 6.82 (core's factor 2; written 4·…≤13.62).
+- Lemma 7.4 (c) 6 needs far less than log_b(2π) ≤ 0.05: τ₁ ≤ a′ + 1 and log_b(2π) ≤ 1 suffice (K₁ ≥ a′ + 1).
+- Lemma 7.4 (c) 3 is not used by the formalisation (the core's `G_pow_le` does its work); it was proved anyway, by
+  multiplying the two clog bounds in ℕ (b^{p−1}·b^{s−1} < 2Q²·4V ≤ b^{1+2a′+κ₀}T^g) and taking one logarithm.
+
+## Runner X3, 2026-12-11 (Theorem B, §9.3–§9.4)
+
+- §9.3 needs neither D ≥ 60 nor b²/(b² − 1) ≤ 1 + 10⁻¹³¹: with only D ≥ 1 (so w ≥ 10⁶, w/N ≤ 1/0.99999) and
+  b² ≥ 10⁵, one exponent κ = 0.6535 bounds both u (at N = w − 2D) and u_w (at N = w): 6·0.1089/0.99999² ≤ 0.6535.
+  Then ε_U·e^u ≤ 0.2101·w^{−1/3} directly (w^{0.6535}/w = w^{−0.3465} ≤ w^{−1/3}), with no evaluation at 3.6·10⁹;
+  ν₊ ≤ 12.001λ, ν₋ ≤ 12.008λ, denominator ≥ 0.98589, and 25, 0.43 still follow with room (24.16/0.9859 ≤ 24.51).
+- §9.4: "(w − κ₀ − a′)/d ≥ 6·10⁶" is more than needed; M ≥ b² follows in ℕ from w ≥ a′ + κ₀ + 2d + 2 alone (as the
+  crude `m_large`), and gives η_I ≤ 1/b ≤ 10⁻³. The bound 0.21/w ≤ 0.01·w^{−0.6535} needs only w ≥ 10⁶.
+
+## Runner X4 (2026-12-11)
+
+- §10.2 needs much less than written: g ≤ ln b/3 (from (K) with ln(ln b + 4) ≥ 1) and A = ln w/ln b ≤ x/151 already
+  give D ≤ 0.06x³ and W_low ≤ 0.2x⁴; the monotonicity of Λ(x) can be replaced by e^{x/2} ≥ (x/2)¹⁰/10!. The
+  written bound A ≤ x throws away the factor ln b > 151.
+- §10.3 for fixed b holds for every b ≥ 2 (no B₀), any a′, with D ≤ K₀(1 + ln w): the error bound is
+  ≤ K·w^{−0.0465}; a clean general fact "polylog(w)/√w ≤ K·w^{−c}" via `Real.log_le_rpow_div` made it short.
+- Theorem C with (α) stated as "w ≥ b and a′ ≤ log₂ w" (`theoremC_core`) contains both Theorem C and the Remark;
+  the written statement could be phrased that way.
+- 2026-12-11 (runner X7): the headline corollaries need nothing beyond `theoremC_tendsto` read at C = 0: the bound's
+  term 0.43·w^{−1/3} alone forces w → ∞, so a separate "w → ∞" lemma is unnecessary. A statement of Theorem C with
+  a′ := ℓ.toNat built in (no a′ at all, (α) as w ≥ max(b, 2^ℓ)) would be a simpler public form; ⌈log_b ℓ⌉ is sharper
+  but needs `Nat.clog`.
+
+- X5, 2026-12-11: for the §11 thresholds, the sign test of x − 3g·ln(x + 4) at two rationals reduces to e^{n+r}
+  bounds with ~130-digit rationals (d = 6 included); log₂ 10 to 3·10⁻⁶ needs only 2621/789 and 1166/351
+  (≈790-digit comparisons), not the 4004-digit pair 13301/4004 that the blueprint (N38) proposed. For d = 5 the
+  upper bound x₀(1030) ≤ 32060.29 is the tightest (φ margin 1.5·10⁻⁷ relative: x₀ sits just below 32060.29);
+  with only 7 Taylor terms the certificate margin is 2·10⁻⁹, so use ≥ 9 terms. Nothing false.

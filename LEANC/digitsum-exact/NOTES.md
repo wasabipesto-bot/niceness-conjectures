@@ -369,3 +369,328 @@ Eadd:
   (6.82^15 ≤ 2^151 ≤ b).
 - `Ebig_le`: G^{p₀+s₀} ≤ b^{m₀/3+τ₁} (item2, (K)); the three terms ≤ b^{−Y}: (i) item6 with 2π = b^{log_b 2π},
   N' ≤ w ≤ b^A; (ii) N_ρ ≥ 17YL, (24/25)^17 ≤ 1/2, 2^L = b; (iii) item8; then 6·b^{−1.2A−2} ≤ b^{−1.2A−3/2} (36 ≤ b).
+
+### X1 result (2026-12-11 19:26 UTC): complete, no `sorry` in `LLT.Kernel`, `LLT.Integrals`, `LLT.Main`
+
+Integration repository at `20c50de` (merge with X2's hand-in), full `lake build` exit 0 under the lock;
+`#print axioms` for `U_gaussian` and `epsU_le`: `[propext, Classical.choice, Quot.sound]`. 987 lines in the three
+modules. **Every statement kept exactly as X0 compiled it** (including the internal `T1_le`, `T2_le`, `T3_le`,
+`phi_eq_Dker`, `U_eq_integral`, `Dker_le`, `Dker_ge`, `gauss_cos`, `gauss_fourth`); `U_gaussian` and `epsU_le`
+diffed against `cd6a8e5`: identical. No deviation, no request, no import of the crude library.
+
+| module | statement | status | how |
+|---|---|---|---|
+| Kernel | `phi_eq_Dker` | proved | `geom_sum_mul`, helpers `ee_half_sub` (ee(t/2) − ee(−t/2) = 2i sin πt), `ee_sub_one`, `ee_natMul` |
+| Kernel | `U_eq_integral` | proved | real form kept; `Dker_pow_mul_cos` (pointwise real part of `U_char`), `integral_cos_int`, `intervalIntegral.integral_finsetSum`, `Finset.sum_ite_eq'`, `U_support` |
+| Kernel | `Dker_le`, `Dker_ge` | proved | **D8 as written**: `Dker_tendsto` (Euler product, ratio of the two `Real.tendsto_euler_sin_prod`), `rho_le`, `rho_ge`, `tendsto_sum_inv_pow` + `hasSum_zeta_two/four`, `le_of_tendsto_of_tendsto'`; (L) without `Real.abs_log_sub_add_sum_range_le`: `one_sub_ge_exp` (e^{−u−(2/3)u²} ≤ 1 − u, 0 ≤ u ≤ 1/4) from `Real.quadratic_le_exp_of_nonneg` + one `nlinarith` |
+| Integrals | `gauss_cos` | proved | `fourierIntegral_gaussian`, `integrable_cexp_quadratic`, `integral_re`, `RCLike.re_to_complex`, `Complex.ofReal_cpow` |
+| Integrals | `gauss_fourth` | proved | `integral_comp_abs`, `integral_rpow_mul_exp_neg_mul_rpow` (p = 2, q = 4), `Real.Gamma_nat_add_half 2` |
+| Integrals | `T1_le` | proved | `T1_pt` (pointwise), `intervalIntegral.integral_mono_on`, `setIntegral_le_integral`, `integrable_pow4_gauss`, `sig_eq` (σ√(2π) = √(a/π)), `rpow_neg_five_halves` |
+| Integrals | `T2_le` | proved | `Dker_neg` + `integral_comp_neg` (left = right), split at 1/b, `Dker_near` (`n17`), `Dker_far` (`Real.mul_le_sin`), `n22` (`integral_comp_mul_left` + `integral_zpow`), √(π/6) ≤ 0.7237 from `Real.pi_lt_d6` |
+| Integrals | `T3_le` | proved | `integral_Ioi_mul_gauss` (`integral_Ioi_of_hasDerivAt_of_tendsto'`), `integral_Ioi_gauss_le`, `aN_theta0` |
+| Main | `U_gaussian` | proved | `U_eq_integral`, `gauss_cos`, three interval pieces, `integral_add_compl` on `Icc (−θ₀) θ₀`, `integral_compl_gauss` (= 2∫_{Ioi}), `abs_interval_le`, T1 + T2 + T3 |
+| Main | `epsU_le` | proved | `two_pow_ge_exp` (`Real.log_two_gt_d9`), `exp_ge_sq` (e^{0.4111t} ≥ 304t², t ≥ 64, from `Real.pow_div_factorial_le_exp` with n = 8), √N ≤ N |
+
+New internal lemmas (all in the three modules): Kernel `ee_half_sub ee_sub_one ee_natMul ee_ne_zero sin_pi_ne_zero
+ee_re Dker_pow_mul_cos integral_cos_int tendsto_sum_inv_pow rho_le one_sub_ge_exp rho_ge Dker_tendsto Dker_pos`;
+Integrals `aN_pos sig_eq n17 aN_theta0 integral_Ioi_mul_gauss integral_Ioi_gauss_le Dker_contOn Dker_neg
+integrable_pow4_gauss T1_pt rpow_neg_five_halves Dker_far Dker_near n22`; Main `compl_Icc_eq integral_compl_gauss
+abs_integral_compl_le abs_interval_le two_pow_ge_exp exp_ge_sq`.
+
+**Useful for X3 (`Edge`):** `sig_eq` (σ_N√(2π) = √(aN/π)), `aN_pos`, `Dker_contOn`; the bound σ_N√(2π) ≤ 0.7237·b√N
+is proved inline in `T2_le` (`hS`), not exported: copy it or export it if §9.4 needs it.
+
+**Pitfalls met:** `Finset.prod_le_prod` is the ordered-monoid one (use `prod_le_prod₀`); `Set.compl_Icc` does not
+exist (proved `compl_Icc_eq`); `intervalIntegral.integral_finsetSum` (not `integral_finset_sum`);
+`integral_comp_abs` needs `(f := …)` to rewrite; `field_simp` normalises `sin (π*b*θ)` to `sin (θ*b*π)` inside
+casts, so cancel `sin πθ` by hand (`mul_inv_cancel₀`) instead; `set t : ℝ := N` must be `(N : ℝ)`; `integral_zpow`
+leaves `↑(-↑N) + 1`, not `↑(-↑N + 1)`.
+
+Time: 19:05–19:26 UTC (about 20 minutes). Scratch files in `~/research/leanc/dx-x1/x1scratch/` (untracked).
+
+
+## Runner X3 (from 2026-12-11 19:35 UTC): `Edge`, `TheoremB`
+
+Clone `~/research/leanc/dx-x3` (eventeo). Uses X2's `item4`, `item8`, `exact_coreHyp`, `Eadd_le`, `K_of_B0` as stated.
+
+### Proof plan (written before proving)
+
+Constants: the written intermediate values of §9.3/§9.4 are replaced by cruder ones (allowed, §6.1): only D ≥ 1
+(not 60), so w ≥ 10⁶D² ≥ 10⁶, N := w − 2D ≥ 0.99999·w; b² − 1 ≥ 0.99999·b² (b ≥ 2^151); one exponent
+κ := 0.6535 for both u and u_w (6·0.1089/0.99999² ≤ 0.6535), so e^u ≤ w^0.6535; q := w^(−1/3) ≤ 1/100.
+- `edge_pair` (Lemma 8.2): S := √σ_N²·√(2π) > 0; `U_gaussian` at N, x = s − v; y := s − v − c_N = y₀ + X − v
+  (c_w − c_N = X, cast of w − 2D), |X − v| ≤ X ⟹ y₀² − 2|y₀|X ≤ y² ≤ y₀² + 2|y₀|X + X² (nlinarith), so
+  e^{−u}e^{−ν₋} ≤ e^{−y²/(2σ²)} ≤ e^{−u}e^{ν₊}; Lo > 0 from hpos × e^{−u}; (Hi−Lo)/Lo = epsB by e^{−u}e^{u} = 1, field_simp.
+- `epsB_le` (§9.3): from hlam, √w ≥ 1000(C+1)D ⟹ w ≥ 10⁶D²; helper `u_le` (abstract reals): u ≤ 0.6535·ln w;
+  ν₊ ≤ 12.0001λ, ν₋ ≤ 12.0062λ (D²/w ≤ 10⁻³λ), E := ε_U e^u ≤ (0.21/N)·w·w^(−0.3465) ≤ 0.2101·q (`epsU_le`, N ≥ 64);
+  numerator ≤ ν₊/(1−ν₊) + ν₋ + 2E (1 − x ≤ e^{−x}), denominator ≥ 1 − ν₋ − E ≥ 0.9858;
+  24.153/0.9858 ≤ 25, 0.4202/0.9858 ≤ 0.43.
+- `theoremB_i`: `core_B` (invTop d, `exact_coreHyp`) with the pair of `edge_pair` (b ≥ 64 from `K_of_B0`,
+  2D ≤ w from W_low, 64 ≤ N from `item8`), then `Eadd_le`.
+- `theoremB_bracket`: `nu_bracket` (M ≥ 1 from PD.size); N32: b^{w−κ₀−a'} ≤ 2M^d ≤ (2M)^d (rpow), so b^E ≤ 2M,
+  E = (w−κ₀−a')/d, and (b−1)/M < b/M ≤ 2b^{1−E}.
+- `main_lower` (§9.4): M ≥ b² (as crude `m_large`: D ≥ K₂ + a' ≥ 2d + κ₀ + a', w ≥ 10⁶D²) ⟹ (b−1)/M ≤ 10⁻³,
+  (b−1)ν ≥ 0.999 (`nu_bracket`); `U_gaussian` at N = w with `u_le` and `epsU_le`: S_w U_w ≥ 0.99·w^(−0.6535);
+  S_w ≤ 0.7237·b√w (copied from `T2_le`); 0.999·0.99/0.7237 ≥ 1.36, w^(−0.6535)/√w = w^(−1.1535).
+- `theoremB_iii`: zero case `RP_zero`; otherwise `main_lower` and `core_rel` with mlow = 1.36b⁻¹w^(−1.1535),
+  Eadd = 2b^(−1.2A−3/2), `epsB_le`; Eadd/mlow ≤ 1.48b^(−1.2A−1/2)w^(1.1535) (2/1.36 ≤ 1.48, rpow_add/neg);
+  last clause: w^1.1535 ≤ b^(1.1535A) (w ≤ b^A), exponent −0.0465A − 1/2 ≤ −1/2.
+
+### X2 result (19:36 UTC): complete, no `sorry` in `Threshold`, `Lambda`, `Params`, `Eadd`
+
+Integration `725f27a` (after merges of X1's work), full `nice -n 10 lake build` exit 0; `#print axioms` of
+`exact_coreHyp`, `Eadd_le`, `item3`, `item6`, `params_D_primePow`, `x0_spec`, `B0_le_iff`:
+`[propext, Classical.choice, Quot.sound]`. Clone commits `9964694` (Threshold), `a8af459` (Lambda), `209711c`, `88d2b43`
+(Params), `725f27a` (Eadd).
+
+| module | name | status |
+|---|---|---|
+| Threshold | `phi_g_strictMono`, `x0_spec`, `x0_gt`, `B0_le_iff`, `K_of_B0` | proved |
+| Lambda | `one_le_lam`, `lam_le_logb`, `lam_prime_pow`, `stabIndex_lam`, `params_D_primePow` | proved |
+| Params | `item1` … `item8`, `exact_coreHyp` | proved |
+| Eadd | `Es_le`, `Ebig_le` (and `Eadd_le` as before) | proved |
+
+**Every statement held as X0 stated it: no restated lemma, no deviation, no request.** Every inequality of Lemma 7.4
+(c) is true as written in Lean (the real m₀/3, the ceilings, the natural subtraction w − 2D all honest); item 2's
+p₀ = 2K₁ − 1 holds with equality (`Nat.clog` pinned from both sides). `Es_le` is tight exactly as written:
+1/15 + 1 + 1/g − 8/3 ≤ −3/2 with equality at g = 10.
+
+Public helper lemmas added (usable by X3–X5): Threshold `x0_le_iff` (x₀(g) ≤ t ⟺ 3g − 4 < t ∧ 3g·ln(t+4) ≤ t),
+`gE_ge_ten`; Lambda `lam_eq` (the `dif` unfolded); Params `params_m₀ params_K₁ params_K₂ params_τ₁ params_Y params_cρ
+params_D params_Wlow` (each `rfl`), `standing` (hd, B0 ≤ b ⟹ (K), ln b > 151, 2^151 ≤ b, 2^{2a+c+4} ≤ b, 10 ≤ g, e ≤ f),
+`b_ge_of_B0`, `K₁_le_ceil`, `D_ge` (K₁ + K₂ + a' + ⌈2.2A + m₀/3⌉ + 4 ≤ D), `m₀_ge` (6 ≤ m₀), `Y_ge` (Y ≥ m₀/3 + 1.2A + 2,
+Y ≥ 2), `one_le_L`, `two_pows_le`, `r_le` (2^{−2/3} ≤ 0.63), `cube_root_ratio`, `exact_term`; Eadd `G_pow_le_rpow`
+(G^n ≤ b^{n/(3g)}).
+
+Pitfalls: `item2 … hd hb hκ hA` leaves `a'` undetermined (it occurs in no hypothesis): pass `(a' := a')`, else omega
+fails mysteriously. `set B := (b:ℝ)` makes later `Real.log b` elaborate as `↑b`, not `B`: `gcongr` then fails to close
+a side goal with a hypothesis; use `mul_le_mul …` by `exact`. `rw [Real.rpow_add hbR]` rewrites the first match, which
+may be on the wrong side: give the arguments. `norm_num` on `x ^ (1/15 * ((15:ℕ):ℝ))` goals derailed (recursion depth
+on a mistyped calc): rewrite the exponent to 1 by `show … = 1 by norm_num, Real.rpow_one`. `Real.exp_le_iff_le_log`
+does not exist (use `Real.le_log_iff_exp_le (hy : 0 < y)`); `Nat.factorization_eq_zero_of_non_prime` does not exist
+(`Nat.factorization_eq_zero_of_not_prime`).
+
+**Next for X2: nothing.** X3 may use `item4`, `item5`, `item8` (N ≥ 64, D ≥ K₁ + K₂ + 2), `standing` (b ≥ 2^151)
+for §9.3 (director's decision 1 allows `Edge` to import `Params`).
+
+
+## Runner X4 (from 2026-12-11 19:45 UTC): `height_spec`, `Range`, `TheoremC`
+
+Clone `~/research/leanc/dx-x4` (eventeo). Uses `theoremB_iii` as X3's skeleton states it (sorry until X3 hands in).
+
+### Proof plan (written before proving)
+
+- `height_spec`: `le_max_left`; `|coeff i| = natAbs` (`Int.abs_eq_natAbs`), `Finset.le_sup` on `range natDegree`,
+  `le_max_right`, cast.
+- `last_term_le`: if `log_b w ≤ 1` then `A = 1`, `w ≤ b`, and the claim is `w^{1.2} ≤ b^{1.2}` after moving powers
+  (`Real.rpow_add`, `Real.rpow_le_rpow`); else `A = log_b w`, `b^{−1.2A} = w^{−1.2}` (`Real.rpow_logb`,
+  `Real.rpow_mul`), equality.
+- `range_alpha` (§10.2, with cruder intermediate constants, allowed by §6.1): x := ln w ≥ ln b > 151 (`standing`);
+  A = log_b w ≤ x/151; a′, L = log₂ b, λ_b ≤ x/ln 2 ≤ 1.4427x (`Real.log_two_gt_d9`, `lam_le_logb`); e ≤ g/2, f ≤ g
+  (gE = 2e + f), and g ≤ x/3 from (K) (3g·ln(ln b + 4) ≤ ln b, ln(ln b + 4) ≥ 1) — cruder than the written g ≤ x/15.
+  Then m₀ ≤ 0.2x, K₁ ≤ 0.08x², K₂ ≤ 0.07x², D ≤ 0.12x³, Y ≤ 0.2x, ⌈c_ρL⌉ ≤ 5x², W_low ≤ x⁴ ≤ x⁵/120 ≤ e^x = w
+  (`Real.pow_div_factorial_le_exp`); C + 1 ≤ x, 1000·(C+1)·D ≤ 120x⁴ ≤ (x/2)^10/10! ≤ e^{x/2} = √w (x⁶ ≥ 151⁶).
+  Helper lemmas `m₀_le`, `D_le_real` (D ≤ λK₁ + K₂ + a′ + 2.2A + m₀/3 + 6, any b ≥ 2) shared with `theoremC_tendsto`.
+- `theoremC'`: through an internal `theoremC_of_range` taking `hcase : (b ≤ w ∧ a′ ≤ log₂ w) ∨ (β)`, modelled on
+  `crude_C`: `polyData_C`, `count_eq`, `nu_bracket` (η), `RP_zero` (zero case); main case: `HypB` with κ₀ = 1 and
+  A = max(1, log_b w) (case α: A = log_b w, b^A = w, `range_alpha`; case β: A = 1), `theoremB_iii`, `last_term_le`.
+  `theoremC_large` the same with a′ ≤ log₂ w from 2^{a′} ≤ w.
+- `theoremC_tendsto`: for w ≥ 1, ln w ≤ 10·w^{0.1} (`Real.log_le_rpow_div`), D ≤ c₀ + c₁·ln w (fixed b, a′, d), so
+  the bound is ≤ K·w^{−0.0465}; `tendsto_rpow_neg_atTop` gives W₀; m large gives w ≥ max(b, W₀) as in
+  `crude_C_tendsto` (H := 1 + Σ|γ_i|, `poly_size`, `Nat.lt_digits_length_iff`), and (b − 1)/m ≤ ε.
+- `theoremC_gaussian` (extra, last): `U_gaussian` at N = w, `epsU_le`, E := e^{−y²/(2σ²)} ≥ w^{−0.6534001} since
+  y² ≤ 0.1089·ln w·b²w and b²/(b² − 1) ≤ 1 + 10⁻⁷ (b ≥ 2^151); r′ := (σ√(2π)U − E)/E.
+
+### X3 result (2026-12-11 20:04 UTC): complete, no `sorry` in `Edge`, `TheoremB`
+
+Integration repository at `559283a`, full `lake build` exit 0 under the lock; `lake env lean Check.lean`: the three
+standard axioms for `theoremB_i`, `theoremB_ii`, `theoremB_iii`, `theoremB_bracket` (and `theoremC`). Every statement
+kept exactly as X0 compiled it (`git diff 20c50de` on the two files removes only `sorry` lines). `Edge` imports
+`Params` (director's decision 1). Uses X2's `K_of_B0`, `item4`, `item5`, `item8`, `exact_coreHyp`, `Eadd_le` as stated.
+
+| module | statement | status | how |
+|---|---|---|---|
+| Edge | `edge_pair` | proved | `U_gaussian` at N = w − 2D, x = s − v; y = y₀ + (X − v), `nlinarith` for the two bounds on y²; Lo > 0 from hpos·e^{−u}; ratio by `div_div_div_cancel_right₀`, `div_eq_div_iff`, `linear_combination` with e^{−u}e^u = 1 |
+| Edge | `epsB_le` | proved | helpers below; D ≥ 4 by `simp only [params]; omega`; 2D ≤ w (`item4`), N ≥ 64 (`item8`), b ≥ 2^151 (`K_of_B0`) |
+| TheoremB | `theoremB_i` | proved | `core_B` + `edge_pair` + `Eadd_le` |
+| TheoremB | `theoremB_ii` | proved (X0: = `epsB_le`) | – |
+| TheoremB | `theoremB_bracket` | proved | `nu_bracket` (M ≥ 1 from `PD.size`); N32 by (b^E)^d = b^{w−κ₀−a'} ≤ 2M^d ≤ (2M)^d, `pow_le_pow_iff_left₀` |
+| TheoremB | `main_lower` | proved | `M_ge_sq`, `nu_bracket` ⟹ (b−1)ν ≥ 0.999; `U_gaussian` at N = w, `u_le`, `epsU_le`, `S_le`; w^(−1.1535) = w^(−0.6535)·(√w)⁻¹ |
+| TheoremB | `theoremB_iii` | proved | `RP_zero`; `core_rel` with mlow = 1.36b⁻¹w^(−1.1535), `eadd_ratio`, `err_le_half` |
+
+New internal lemmas: Edge `u_le` (abstract u ≤ 0.6535·L), `rpow_third_le` (w ≥ 10⁶ ⟹ w^(−1/3) ≤ 1/100),
+`exp_le_mul_third` (e^u ≤ w·w^(−1/3)), `nuP_bound` (ν₊ ≤ 12.001λ), `nuX_bound` (X²/(2σ²) ≤ 0.007λ), `quot_bound` (the
+quotient and hpos); TheoremB `S_le` (σ_N√(2π) ≤ 0.7237·b√N, copied from `T2_le`'s `hS`), `w_ge_sq` (λ ≤ 10⁻³ ⟹
+w ≥ 10⁶D², √w ≥ 1000D), `M_ge_sq` (M ≥ b², as the crude `m_large`), `err_le_half`, `eadd_ratio`.
+
+**Constants:** §9.3 and §9.4 close with the written final constants (25, 0.43, 1.36, 1.48, b^{−1/2}); intermediates
+cruder, as §6.1 allows: D ≥ 1 (not 60), w/N ≤ 1/0.99999, b² − 1 ≥ 0.99999b², one exponent 0.6535 for u and u_w
+(written 0.6534001), ν₊ ≤ 12.001λ, ν₋ ≤ 12.008λ, ε_Ue^u ≤ 0.2101w^{−1/3}, denominator ≥ 0.98589. No deviation, no request.
+
+**Pitfalls met:** `maxHeartbeats` counts the whole declaration: long proofs with many `nlinarith` calls in a big
+context time out at `whnf` on the declaration line; move numerical steps into small lemmas over abstract reals, use
+`linarith only [...]`/`nlinarith only [...]`; `(2:ℝ)^151 ≤ b` in context makes `nlinarith` hit max recursion depth
+(derive `1000 ≤ b`, then `clear`); `exact_mod_cast` fails through a `set W := (w:ℝ)` (rewrite `hWdef` back first);
+`item5` needs `(a' := a')` (a' does not occur in its conclusion's head); `gcongr` on `x·(W/N)·q ≤ x·(1/c)·q` splits
+W/N ≤ 1/c into W ≤ 1 (prove the quotient separately).
+
+**Next:** X4 (`Range`, `TheoremC`) and X5 (`Numbers`) per §7; nothing of X3 is open.
+
+
+## Runner X5 (from 2026-12-11 20:06 UTC): `Numbers`
+
+Clone `~/research/leanc/dx-x5` (eventeo). Only `Numbers.lean` (and `Check.lean` if a statement must move).
+
+### Proof plan (written before proving; certificates checked in exact rationals by a Python script)
+
+- `params_table_d2/3/4`, `D_d3`: `expo_table` gives (e, f) = (2, 6), (10, 26), (42, 134); `params_D_primePow` /
+  `lam_eq`; ceilings by `Nat.ceil_eq_iff` + `norm_num` (m₀: ⌈1.8 + 1/(2g)⌉ = 2; D: ⌈2.2 + 2⌉ = 5).
+- `lam_pow_ten`: primeFactors 10^j = {2, 5}, v_2 = v_5 = j; sup' over a pair = max(ln10/ln2, ln10/ln5) = ln10/ln2.
+  `lam_two_mod_four`: v_2(b) = 1, the term at p = 2 is log₂ b; `le_sup'` and `lam_le_logb`.
+- `D_d3_pow_ten`: ⌈61 log₂ 10⌉ = 203 from 2^202 < 10^61 ≤ 2^203 (196/59 bound suffices).
+- `beta_cond_iff`: `div_le_iff₀`, `Real.le_sqrt`. `D_d3_le`: ceilings, linarith (D ≤ 67.6A + 190.06).
+- `least_powers`: 1365 ln2 < 946.23 ≤ 1366 ln2 (d9 bounds); ln 10 ∈ (485/146·ln2, 196/59·ln2) from 2^485 < 10^146,
+  10^59 < 2^196.
+- `Wlow_d3_two`: λ = 1, D = 228, log₂ b = 1366, ⌈(88.4 + 17/46)·1366⌉ = 121260.
+  `Wlow_d3_ten`: D = 370, ⌈c_ρ·411·log₂10⌉ = 121199 needs 2621/789 < log₂ 10 < 1166/351 (2^2621 < 10^789,
+  10^351 < 2^1166: ~790-digit integers, smaller than the blueprint's 4004-digit pair).
+- thresholds: `x0_le_iff`; upper by x̄ + 4 ≤ e^{x̄/(3g)}, lower by e^{(x̄−0.01)/(3g)} < x̄ + 3.99; e^{n+r} with
+  e¹ ∈ (2.7182818283, 2.7182818286)^n and `Real.sum_le_exp_of_nonneg` / `Real.exp_bound'` (k = 10 terms; minimal
+  k is 4–7, margins down to 2·10⁻⁹ at k = 7 for d = 5). B₀ = e^{x₀}: 2^{2a+c+4} ≤ e^{2a+c+4} ≤ e^{x₀}, 40 ≤ x₀.
+- `theoremC_d3`: `theoremC` at d = 3, a' = 0; w < b ⟹ A = 1, D = 228; else A = log_b w, `D_d3_le`.
+
+### X4 result (2026-12-11 20:12 UTC): complete, no `sorry` in `Range`, `TheoremC`, `Defs`
+
+Integration `0511902` (after merges of X3, X5 work), full `nice -n 10 lake build` exit 0 (only `Numbers` has `sorry`,
+X5's). `#print axioms` for `range_alpha`, `last_term_le`, `height_spec`, `theoremC`, `theoremC_tendsto`,
+`theoremC_gaussian`: `[propext, Classical.choice, Quot.sound]`. Clone commits `c594bc3` (height_spec), `19d58cf` (Range), `151902a` (theoremC', theoremC_large), `2a03b0c` (tendsto), `4d1f2b0` (gaussian).
+**Every statement byte-identical to `725f27a`** (script: each `theorem … :=` header of the old file is a substring
+of the new). No restated lemma, no deviation, no request.
+
+| module | name | status | how |
+|---|---|---|---|
+| Defs | `height_spec` | proved | `Finset.le_sup`, `le_max_right`, `Int.abs_eq_natAbs` |
+| Range | `last_term_le` | proved | `b^{−1.2A−1/2} = b^{−1/2}b^{−1.2A}`, `w^{1.1535} = w^{−0.0465}w^{1.2}`; A = 1 ⟹ w ≤ b (`Real.logb_le_iff_le_rpow`); else `Real.rpow_logb` (equality) |
+| Range | `range_alpha` | proved | as written but cruder intermediates (§6.1): g ≤ x/3 (from (K) with ln(ln b + 4) ≥ 1, not ≥ 5), A ≤ x/151, m₀ ≤ 0.2x, K₁ ≤ 0.035x², D ≤ 0.06x³, W_low ≤ 0.2x⁴ ≤ x⁵/5! ≤ e^x; 1000(C+1)D ≤ 60x⁴ ≤ (x/2)¹⁰/10! ≤ e^{x/2} (no monotonicity of Λ). Arithmetic in `range_num` over abstract reals |
+| TheoremC | `theoremC_core` (new, internal) | proved | Theorem C with (α) as `b ≤ w ∧ a' ≤ log₂ w`, any `H`; `polyData_C`, `count_eq`, `nu_bracket`, `RP_zero`, `HypB` with κ₀ = 1, `range_alpha` / case (β) hypotheses, `theoremB_iii`, `last_term_le` |
+| TheoremC | `theoremC'` | proved | `theoremC_core` (a' ≤ log₂ b ≤ log₂ w by `Real.logb_le_logb`) |
+| TheoremC | `theoremC_large` | proved | `theoremC_core` with `height_spec`; 2^{a'} ≤ w ⟹ a' ≤ log₂ w (`Real.le_logb_iff_rpow_le`) |
+| TheoremC | `theoremC_tendsto` | proved | for any b ≥ 2: D ≤ K₀(1 + ln w) (`D_lin_num`, `D_le_K0`, A ≤ 1 + 2 ln w), C + 1 ≤ 1 + ln w ≤ 11w^{0.1} (`Real.log_le_rpow_div`), bound ≤ (3025K₀ + 1.91)w^{−0.0465}; `tendsto_rpow_neg_atTop`; m large ⟹ w large as in `crude_C_tendsto` |
+| TheoremC | `theoremC_gaussian` | proved | `U_gaussian` at N = w, `epsU_le`, E ≥ w^{−0.6534001} from b² ≥ 6534001; r′ := (σ√(2π)U − E)/E |
+
+Helpers added: Range `m₀_le_real`, `D_le_real` (any b ≥ 2, A ≥ 0: D ≤ λK₁ + K₂ + a′ + 2.2A + m₀/3 + 6), `range_num`,
+`sixty_le`; TheoremC `theoremC_core`, `D_lin_num`, `C_add_one_le`, `D_le_K0`.
+
+**Forms of `theoremC_large` and `theoremC_tendsto` (decision 4):** both proved exactly as X0 stated them; I found no
+problem. `theoremC_large` is the Remark clause by clause (a′ ≤ log₂ b dropped, (α) ⟹ w ≥ max(b, 2^{a′}), (β)
+unchanged). `theoremC_tendsto` holds in X0's stronger generality (b ≥ 2, any a′, no `hpos`); it bounds the
+*bounds* on |ϑ| and |η|, which with `theoremC` is the written sentence (ϑ is existential, so "ϑ → 0" can only mean
+this). For X6 to note: it does not by itself say the hypotheses of `theoremC` (B₀ ≤ b, a′ ≤ log₂ b, `hpos`) hold.
+
+**Pitfalls:** `nlinarith` with many `params` terms in context times out (`isDefEq`/`whnf` on `params` unfolding):
+move arithmetic into lemmas over abstract reals (`range_num`, `D_lin_num`) and pass the facts; `linarith` handles
+products of atoms as monomials. `Real.pow_div_factorial_le_exp` takes `x` explicitly in v4.36 Mathlib's file layout
+(use `(x := x)`). `exact_mod_cast` fails through a `set y := (w : ℝ)`: prove cast facts before the `set`.
+`λ` cannot be an identifier.
+
+**Next for X4: nothing.** X6 may use `theoremC_core` to state the a′-free form if wanted.
+
+## Director's decision 7 (2026-12-11 20:12 UTC): two headline corollaries, in a new module `DigitSumExact/Headline.lean`
+
+`theoremC` has many parameters and `theoremC_tendsto` bounds the error expressions without restating the
+theorem, so no single Lean statement says "for a fixed base and polynomial the count is asymptotic to the main
+term". A human reader should have one. The statements are fixed by the director (they are corollaries of
+`theoremC_large`, `theoremC_tendsto`, `theoremC_gaussian` / `U_gaussian`, `epsU_le`); the count is over
+`Finset.range m`, the main term uses `RP` directly (the factor (b − 1)ν is absorbed with its error):
+
+```lean
+/-- The local limit theorem in a fixed base, in one statement. -/
+theorem digit_sum_local_limit (d : ℕ) (hd : 2 ≤ d) (b : ℕ) (hb : B0 d ≤ b)
+    (P : ℤ[X]) (hdeg : P.natDegree = d) (hlead : 0 < P.leadingCoeff)
+    (hpos : ∀ n : ℕ, 0 ≤ P.eval (n : ℤ)) (C : ℝ) (hC : 0 ≤ C) :
+    ∀ ε : ℝ, 0 < ε → ∃ m₀ : ℕ, ∀ m : ℕ, m₀ ≤ m →
+      ∀ w : ℕ, w = (Nat.digits b (P.eval (m : ℤ)).toNat).length →
+      ∀ s : ℤ, |(s : ℝ) - cen b w| ≤ C * b * Real.sqrt w →
+        |((((Finset.range m).filter fun n : ℕ =>
+              ((Nat.digits b (P.eval (n : ℤ)).toNat).sum : ℤ) = s).card : ℕ) : ℝ)
+            - m * RP b P s * U b w s| ≤ ε * (m * RP b P s * U b w s)
+
+/-- The same with the Gaussian main term. -/
+theorem digit_sum_local_limit_gaussian (same hypotheses) :
+    ∀ ε : ℝ, 0 < ε → ∃ m₀ : ℕ, ∀ m : ℕ, m₀ ≤ m →
+      ∀ w : ℕ, w = (Nat.digits b (P.eval (m : ℤ)).toNat).length →
+      ∀ s : ℤ, |(s : ℝ) - cen b w| ≤ C * b * Real.sqrt w →
+        |(count : ℝ) - m * RP b P s *
+            (Real.exp (-((s : ℝ) - cen b w) ^ 2 / (2 * sig2 b w)) / Real.sqrt (2 * Real.pi * sig2 b w))|
+          ≤ ε * (m * RP b P s *
+            (Real.exp (-((s : ℝ) - cen b w) ^ 2 / (2 * sig2 b w)) / Real.sqrt (2 * Real.pi * sig2 b w)))
+```
+
+They are part of the final list of the package (in `Check.lean`, in the README, in the audit).
+
+
+## Runner X7 (2026-12-11, finished 20:22 UTC by `date -u`): `Headline` and the package README
+
+Clone `~/research/leanc/dx-x7` (eventeo), commits `bb5d8e4` (Headline), `77896bc` (README); integration at `77896bc`,
+full `nice -n 10 lake build` exit 0 under the lock (only `Numbers` has `sorry`, X5's). Logs `dx-x7/x7build.log`,
+`handin1.log`, `handin2.log`.
+
+| module | name | status | how |
+|---|---|---|---|
+| Headline | `le_pow_toNat` (new) | proved | z ≤ z.toNat < 2^z.toNat ≤ b^z.toNat |
+| Headline | `abs_mul_one_add_sub`, `abs_prod_sub_one` (new) | proved | abstract reals |
+| Headline | `headline_core` (new, internal) | proved | a′ := ℓ.toNat; `theoremC_tendsto` at ε″ = min(e, 0.43·X^{−1/3}), X = max(2^a′, e^{C²/0.1089}); at C′ = 0 the bound ≥ 0.43w^{−1/3} gives X ≤ w (`Real.rpow_le_rpow_iff_of_neg`), hence 2^a′ ≤ w and C ≤ 0.33√(ln w) (`Real.le_log_iff_exp_le`, one `nlinarith`); m₀ also ≥ (d·height P)²; `theoremC_large` with m₁ = 0, (α) as `max b (2^a') ≤ w`; `Ico 0 (0+m) = range m`; count = mR_PU(1 + δ), δ = (1+η)(1+ϑ) − 1 (`linear_combination`); `theoremC_gaussian` (w ≥ b ≥ 2^151 ≥ 64), r ≤ 0.21w^{−0.3465999} ≤ 0.43w^{−1/3} ≤ e, `Real.sqrt_mul` for √(2πσ²) |
+| Headline | `digit_sum_local_limit` | **proved, statement exactly decision 7** | e = min(1, ε/7), \|δ\| ≤ 3e |
+| Headline | `digit_sum_local_limit_gaussian` | **proved, statement exactly decision 7** (count written out) | \|(1+δ)(1+r) − 1\| ≤ 7e |
+
+`#print axioms`: both `[propext, Classical.choice, Quot.sound]`. `DigitSumExact.lean` imports `Headline`;
+`Check.lean` lists both first. No deviation, no request; no other module touched.
+
+**README** (`README.md`, in the integration repository and mirrored): build, the two headline statements in words and
+Lean with `gE x0 B0 cen sig2 RP U` quoted, conventions (B0 real, `toNat`, `Nat.digits`, U outside its support, C
+fixed before m₀), Theorems B and C next to §0.3/§0.4 and the Remark, module outline, departures D1–D4, D7–D9 and the
+cruder constants of X3/X4, "Numbers of §11" left as the placeholder line for the director, what is not in Lean.
+The README's sentence "Check.lean prints the three axioms for every statement it lists" is true only once X5 is done
+(the `Numbers` lines now print `sorryAx`).
+
+**Next for X7: nothing.** X6's audit should include `Headline` (decision 7).
+
+
+### X5 result (2026-12-11 20:26 UTC): complete, no `sorry` in `Numbers`; nothing moved to a "not proved" block
+
+Integration repository at `f9ec8e1` (merge of X5 into X7's `77896bc`), full `nice -n 10 lake build` exit 0 under the
+lock (log `dx-x5/handin.log`); `lake env lean Check.lean` there: **no `sorryAx` anywhere**, every listed statement
+`[propext, Classical.choice, Quot.sound]`. Clone commits `b20f97f`, `8439496`, `85442df`, `0fdf64a`, `0400d0a`.
+`git diff 559283a` on `Numbers.lean` removes only the `sorry` lines: **every statement kept as X0 stated it; none
+found false; no deviation, no request.** `Check.lean` unchanged.
+
+| name | status | certificate |
+|---|---|---|
+| `params_table_d2/3/4`, `D_d3` | proved | `m0_one` (⌈1.8 + 1/(2g)⌉ = 2), e/f by `decide`, `params_D_primePow`, `nceil` (⌈x⌉₊ = n from n − 1 < x ≤ n) |
+| `lam_pow_ten` | proved | primeFactors 10^j = {2, 5} (`Nat.primeFactors_pow/_mul`, `Prime.primeFactors`), v_p = j; `generalize` 10^j = b first (else `le_sup'` times out in `isDefEq`) |
+| `lam_two_mod_four` | proved | v₂(b) = 1, `le_sup'` at 2, `lam_le_logb` |
+| `D_d3_pow_ten` | proved | 93/28 < log₂10 < 196/59 (2^93 < 10^28, 10^59 < 2^196) |
+| `beta_cond_iff`, `D_d3_le` | proved | `Real.sqrt_sq`, `mul_self_le_mul_self`; `Nat.ceil_lt_add_one`, linarith (D ≤ 67.6A + 190.06) |
+| `Wlow_d3_two` | proved | ⌈(88.4 + 17/46)·1366⌉ = 121260 |
+| `Wlow_d3_ten` | proved | 2621/789 < log₂10 < 1166/351 (2^2621 < 10^789, 10^351 < 2^1166 by `norm_num` with `exponentiation.threshold 3000` set locally) |
+| `least_powers` | proved | d9 bounds of ln 2; ln 10 = log₂10·ln 2 with 485/146 < log₂10 < 196/59 (threshold 3000 locally) |
+| `threshold_d2 … d6` | proved | `x0_between` (x̄ + 4 ≤ e^{x̄/(3g)} and e^{y/(3g)} < y + 4 ⟹ y < x₀ ≤ x̄); `exp_lower`/`exp_upper`: e^{n+r} with 2.7182818283ⁿ/2.7182818286ⁿ (`Real.exp_one_gt_d9/lt_d9`) times the Taylor sum (`Real.sum_le_exp_of_nonneg`, `Real.exp_bound'`), k = 5, 9, 9, 9, 7 terms; r exact rationals (d = 6: 12 + 11156/179475); `B0_eq_of` (2^{2a+c+4} ≤ e^{2a+c+4} ≤ e^{x₀}, 40 < 151 < x₀) |
+| `theoremC_d3` | proved | `theoremC` at d = 3, a′ = 0, A = max(1, log_b w); w < b ⟹ A = 1, D = 228, 25·228 = 5700; else `D_d3_le` |
+
+**Times:** the whole module compiles in about 10 s (`Built DigitSumExact.Numbers (9.9s)`); each threshold about 1–2 s
+(scratch files of one threshold: 8 s each including the 6 s import). No `maxHeartbeats` raised anywhere. The
+blueprint's worry (N34, N38: 100-digit `norm_num`, 4004-digit comparisons) did not materialise: the thresholds need
+~130-digit rationals, and smaller convergent-type fractions (2621/789, 1166/351) replace 13301/4004.
+
+Private helpers in `Numbers`: `nceil`, `m0_one`, `exp_lower`, `exp_upper`, `x0_between`, `B0_eq_of`,
+`logb_two_ten_gt`, `logb_two_ten_lt`, `cρ_d3`, `K1_d3`.
+
+**Pitfalls:** `norm_num` does not evaluate `2^2621` above `exponentiation.threshold` (256): set it locally with
+`set_option … in`; once raised, `push_cast` evaluates `((10^411 : ℕ) : ℝ)` to a literal (use `rw [Nat.cast_pow]`).
+`Nat.ceil` has no `norm_num` extension (only `Int.ceil`): use `Nat.ceil_eq_iff`. `decide` does not prove
+`Nat.primeFactors 10 = {2, 5}`. `Real.logb_self_eq_one` after `Nat.cast_ofNat` needs `(n := 2)`.
+
+**Next:** X6 (audit). The README section "Numbers of §11" can say: every number of §11 stated in `Numbers` is
+machine-checked (thresholds d = 2…6, the parameter tables d = 2, 3, 4, λ_b and D for powers of ten and b ≡ 2 mod 4,
+W_low at 2^1366 and 10^411, the least powers, (β)'s reading, D(A) ≤ 67.6A + 190.1 and Theorem C for cubes); not
+stated: the "≈ 2^{218.40}" approximations (N35).
