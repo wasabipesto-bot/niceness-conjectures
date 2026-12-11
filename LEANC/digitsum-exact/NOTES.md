@@ -323,3 +323,49 @@ Main:
 - `epsU_le` (N21): 2^{−N} ≤ e^{−0.4111N} (ln 2 > 0.4111, `Real.log_two_gt_d9`), √N ≤ N, so
   N·(ε_U* − 0.2001/N) ≤ 3N²e^{−0.4111N}; e^{0.4111N} ≥ (0.4111N)⁸/8! (`Real.pow_div_factorial_le_exp`) ≥ 400N² for
   N ≥ 64.
+
+
+## Runner X2 (from 2026-12-11 19:15 UTC): `Threshold`, `Lambda`, `Params`, `Eadd`
+
+Clone `~/research/leanc/dx-x2` (eventeo). Not mine: `height_spec` (Defs, X4). `params_D_primePow` (Lambda) is mine.
+
+### Proof plan (written before proving)
+
+Threshold (φ(x) := x − 3g·ln(x + 4)):
+- `phi_g_strictMono`: φ(y) − φ(x) = (y − x) − 3g·ln((y+4)/(x+4)); `Real.log_lt_sub_one_of_pos` (t ≠ 1) gives
+  ln((y+4)/(x+4)) < (y − x)/(x + 4) ≤ (y − x)/(3g) since x + 4 ≥ 3g > 0.
+- `x0_spec`: φ(3g − 4) = 3g − 4 − 3g·ln(3g) < 0 (ln 30 > 1: e < 30); φ(X) ≥ 0 at X := e^g − 4 (φ = e^g − 4 − 3g²,
+  e^g ≥ g⁴/24 by `Real.pow_div_factorial_le_exp`, g ≥ 10); `intermediate_value_Icc` (φ continuous on [3g−4, X],
+  `ContinuousOn.log` with x + 4 > 0) gives c, c ≠ 3g − 4; S = {c ≤ x}-part by strict monotonicity, so
+  `IsLeast S c` and `IsLeast.csInf_eq`; uniqueness by trichotomy + strict monotonicity.
+- `x0_gt`: if 3g − 4 ≥ 151 done; else φ(151) = 151 − 3g·ln 155 < 0 because ln 155 > 151/30 ⟸ e^{151/30} < 155
+  (N1: e⁵ < 2.7182818286⁵ by `Real.exp_one_lt_d9`, e^{1/30} ≤ 30/29 by `Real.one_sub_le_exp_neg`), then strict mono.
+- `B0_le_iff`: max ≤ b ⟺ each; e^{x₀} ≤ b ⟺ x₀ ≤ ln b (`Real.exp_le_iff_le_log`) ⟺ (3g − 4 < ln b ∧ 0 ≤ φ(ln b)) by
+  `x0_spec` + strict mono; (2:ℝ)^n ≤ b ⟺ 2^n ≤ b by `Nat.cast_le`; e^40 ≤ b ⟺ 40 ≤ ln b.
+- `K_of_B0`: from `B0_le_iff`: (K) by `Real.log_pow`, `Real.log_le_log_iff`/`Real.exp_log`; 151 < ln b from
+  x₀ > 151 and x₀ ≤ ln b; 2^151 ≤ b from b = e^{ln b} ≥ e^151 ≥ 2^151 (`Real.add_one_le_exp` at 1: e ≥ 2), cast.
+Lambda:
+- `one_le_lam`: pick p ∈ primeFactors; p^{v_p(b)} ∣ b so v·ln p ≤ ln b (`Nat.ordProj_le`); `Finset.le_sup'`.
+- `lam_le_logb`: `Finset.sup'_le`; each term ≤ ln b/ln 2 as v ≥ 1, ln p ≥ ln 2 (`Real.logb` unfolds to ln b/ln 2).
+- `lam_prime_pow`: primeFactors (p^j) = {p} (`Nat.primeFactors_prime_pow`), factorization = j, `Real.log_pow`.
+- `stabIndex_lam`: δ ≠ 0; `Nat.factorization_le_iff_dvd`; for p ∣ b: p^v ≤ δ ≤ b^K ⟹ v·ln p ≤ K ln b ≤
+  Λ·v_p(b)·ln p (Λ ≥ λK, λ ≥ ln b/(v_p(b) ln p) by `le_sup'`); for p ∤ b, v_p(δ) = 0 since δ ∣ b^i.
+- `params_D_primePow`: `isPrimePow_nat_iff`, `lam_prime_pow`, `one_mul`, `Nat.ceil_natCast`.
+Params (g ≥ 10, e ≤ f, e ≥ 2 from `expo_props`/`expE_ge_two`; 2^{2a+c+4} ≤ b and 2^151 ≤ b from `K_of_B0`):
+- item1: 2^a ≤ b, 2^{c+1} ≤ b in ℕ; `pow_mul`, `gcongr`, `ring` (as `crude_hQ`).
+- item2: clog upper by `Nat.clog_le_iff_le_pow`; p₀ lower by b^{2K₁−2} < 2Q² (`Nat.lt_clog_iff_pow_lt` or the
+  contrapositive of `Nat.clog_le_iff_le_pow`); sum by omega.
+- item3: clog_b n ≤ log_b n + 1 (`Nat.pow_pred_clog_lt_self`, `Real.logb_lt_logb_iff`), log_b of products,
+  (2a + c + 4)·log_b 2 ≤ 1 from 2^{2a+c+4} ≤ b.
+- item4, item5: ⌈λK₁⌉ ≥ K₁ (`one_le_lam`, `Nat.le_ceil`), K₂ + a' ≥ K₁ (f ≥ e), omega.
+- item6: ⌈·⌉ ≥ ·, τ₁ ≤ a'/15 + 0.4, log_b(2π) ≤ 1 (2π < b), linarith.
+- item7: `Nat.le_ceil`, division by g > 0, linarith.
+- item8: omega for the ℕ parts (`Nat.le_div_iff_mul_le`); x·y ≥ x + y with x = K₁+2, y = ⌈c_ρL⌉ ≥ Y ≥ 2 (L ≥ 1).
+- `exact_coreHyp`: fields as BLUEPRINT §6.1; `hsmall`: `G_pow_le` with k = 3 gives X³ ≤ T_{j+1} = 2T_j for
+  X := G^{p+s−c₀}, so X ≤ 1.26·T_j^{1/3} (1.26³ ≥ 2; no 2^{1/3}); T_j^{1/3}/T_j = b^{−2m₀/3}·r^j with
+  r = 2^{−2/3} ≤ 0.63 (0.63³ ≥ 1/4); geometric sum ≤ 1/(1 − 0.63); 2·1.26/0.37 ≤ 6.82.
+Eadd:
+- `Es_le`: G^n ≤ b^{n/(3g)} from (K); exponent ≤ −1.2A − 5/3 + 1/g by item7; 6.82 ≤ b^{1/15} ≤ b^{1/6−1/g}
+  (6.82^15 ≤ 2^151 ≤ b).
+- `Ebig_le`: G^{p₀+s₀} ≤ b^{m₀/3+τ₁} (item2, (K)); the three terms ≤ b^{−Y}: (i) item6 with 2π = b^{log_b 2π},
+  N' ≤ w ≤ b^A; (ii) N_ρ ≥ 17YL, (24/25)^17 ≤ 1/2, 2^L = b; (iii) item8; then 6·b^{−1.2A−2} ≤ b^{−1.2A−3/2} (36 ≤ b).
