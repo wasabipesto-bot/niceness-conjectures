@@ -407,3 +407,214 @@ Clone `~/research/leanc/dc-c2` on eventeo. Proof plans:
   mod `b^s` ⇒ equal), so the sum is `≤ Σ_{π<b^p} Σ_{l<b^s} A(π)B(l) = (∏Σg)(∏Σg) ≤ G^p G^s` (constant 1, the
   claimed 2 follows). `arc_mass_full`: if `p + s ≤ w` drop the factors outside `Ico (w-p) w ∪ range s` (g ≤ 1);
   else the whole sum is `∏_{i<w} Σ_a g ≤ G^w ≤ G^(p+s)`.
+
+## Runner C3 (2026-12-11, from 17:58 UTC): `Core/Uniform`, `Core/Model`
+
+Clone `~/research/leanc/dc-c3` on eventeo. Proof plan:
+
+- `U_zero`: `Fin 0 → Fin b` is a singleton with digit sum 0; `simp` on the filter card.
+- `U_support`: a nonzero `U` gives some `f` in the filter; `0 ≤ f i ≤ b − 1` termwise, `Finset.sum_le_sum`.
+- `sum_U_mul`, `sum_U_mul'`: one counting lemma `∑ x ∈ S, card{f | Σf = x} • F x = ∑ f, F (Σf)` for any
+  `AddCommMonoid` (`Finset.sum_fiberwise_of_maps_to`, the image of Σ lies in `Icc 0 (N(b−1))` ⊆ S), then
+  divide by `b^N`.
+- `sum_U`: `sum_U_mul` with `F = 1`, `card (Fin N → Fin b) = b^N`.
+- `U_char`: `φ(−y) = b⁻¹ Σ_a e(ay)`, `Fintype.prod_sum`, `∏ e = e(Σ)`, then `sum_U_mul'` with `F x = e(yx)`.
+- `U_conv`: count through `Fin.appendEquiv` (`Fin.sum_univ_add`): `card{g | Σg = x} = Σ_{f₁} card{f₂ | Σf₂ = x − Σf₁}`;
+  the right side is `sum_U_mul` with `F v = U N₂ (x − v)`.
+- `chi_coeff`: `sum_fiberwise_of_maps_to` with `g = sP` into `range (w(b−1)+1)` (`dsum_le`).
+- `chi_expansion`: `digitProd_inversion` with `f i a = e(θa)`; `b⁻¹Σ_a e(θa)e(−a bⁱα) = φ(bⁱα − θ)`; swap `t`, `h`.
+- `chiJ_expansion`: same with `f i a = if i ∈ [D, w−D) then μ_J e(x_J a) else e(θa)`; split `range w` into edge ∪
+  middle; on the left `e(x_J·sMid) = e(−x_J sEdge)·e(J·P/(b−1))` because `(b−1) ∣ sP − P` (`dsum_modEq`, `sP_eq`)
+  gives an integer `J(sP − P)/(b−1)` (`ee_intCast`); the cast of `xJ` by `push_cast`.
+- `chiMod_coeff`: `U_char` at `y = θ − x_J` expands `μ_J^{N'}`; sum over `J` by `sum_ee_div` (modulus `b − 1`) gives
+  `(b−1)·[(b−1) ∣ P − e − y]`; reindex `y = v − e` (sum over a superset of the support is unchanged, `U_support`;
+  `Finset.sum_image`), `sEdge_le`, `P ≡ sP`.
+- `inversion`: `coeff_extract` with `n = w(b−1)+1`, `c = p − q` (`chi_coeff`, `chiMod_coeff` at `θ = k/n`); for
+  `0 ≤ s < n` translate `(b−1) ∣ sP − s ⟺ P ≡ s`; for `s` outside both terms are 0 (`dsum_le`, `sEdge_le`, `U_support`)
+  and `0 ≤ E` from `hE 0`.
+
+### C2 result (18:09 UTC): complete, no `sorry` in `Dist`, `Fourier`, `Arc`
+
+Commits in `dc-c2`: `dbd9f92` (Dist), `5786c96` (Fourier), `5fd48e2` (Arc + a lint), merged with C3's work as
+`4225508` and handed in; full `nice -n 10 lake build` in the integration repository exit 0 (52 `sorry` warnings,
+none in these modules). Every statement proved exactly as C0 compiled it: no deviation, no request.
+
+| module | name | status |
+|---|---|---|
+| Core.Dist | `distInt_neg`, `distInt_sub_int`, `distInt_le_abs`, `distInt_add_le`, `distInt_ge_sub` | proved |
+| Core.Dist | `distInt_eq_abs`, `distInt_rat_ge`, `norm_geom_ee_le` | proved |
+| Core.Fourier | `sum_ee_div`, `sum_digitProd`, `digitProd_transform`, `digitProd_inversion`, `coeff_extract` | proved |
+| Core.Arc | `rat_sep`, `arc_close`, `arc_mass`, `arc_mass_full` | proved |
+
+**Uses of unproved statements of other modules:** `digitProd_transform` uses `sum_digit_mul_pow` (Core.Basic,
+C5) as stated; nothing else. Private helpers (Fourier): `ee_pow_eq` (`ee x ^ k = ee (k x)`), `ee_sum`
+(`ee` of a finite sum is the product), `natDvd_sub_iff` (`(n:ℤ) ∣ a - c ↔ a = c` for `a, c < n`), `sum_ee_nat`
+(`sum_ee_div` at `t = a - c`, as `if a = c`). None in Dist or Arc (Arc uses `set`/`generalize` locally).
+
+**D1 / D3.** The D1 pieces of this milestone (`sum_ee_div`, `coeff_extract`, `digitProd_inversion`) went
+through as written. D3 went through with a shorter route for (b)–(c): on the arc set, `h ↦ (h / b^(w−p), h % b^s)`
+is injective (same prefix ⇒ `|h − h'| ≤ 2V < b^s` by `arc_close`; same residue mod `b^s` ⇒ equal), so the sum is
+at most `(Σ_π A π)(Σ_l B l) ≤ G^p G^s`: constant **1**, the stated `2·G^(p+s)` follows (statement unchanged).
+`T_π` and the two-element argument are not needed, nor are `1 ≤ G` and `g ≤ 1` in `arc_mass` (they are hypotheses
+of the statement and stay).
+
+**Pitfalls met:** `rw [← abs_of_pos hB]` with `hB : 0 < b^w` rewrites every `b^w` (also inside `h / b^w`) and
+then times out: `generalize (b:ℝ)^w = B at …` first. `field_simp; ring` on an identity with `h / b^w` timed out;
+`sub_mul, div_mul_cancel₀` then `ring` is instant. `omega` with `b ^ (w − p)` failed (it sees the ℕ power and its
+ℤ cast as different atoms): `obtain ⟨U, hU⟩ : ∃ U, U = b ^ (w − p)` first. `rw` of an `↔` inside `if` fails
+(motive / `Decidable` instance): rewrite the whole `ite` by a `by_cases … <;> simp [iff]` lemma (`sum_ee_nat`).
+`Nat.pos_pow_of_pos` does not exist (use `pow_pos`); `Set.mem_setOf_eq` is deprecated (`Set.mem_ofPred_eq`);
+`Rat.eq_iff_mul_eq_mul`, `Int.eq_zero_of_abs_lt_dvd`, `Nat.modEq_iff_dvd`, `Nat.mod_mul_right_div_self`,
+`Nat.mod_mod_of_dvd`, `Finset.prod_Ico_eq_prod_range`, `Finset.prod_sdiff`, `Finset.sum_image` all exist as used.
+
+Next for the core: nothing left in C2.
+
+## Runner C4 (2026-12-11, from 18:10 UTC): `Core/Phi`, `Core/Envelope`
+
+Clone `~/research/leanc/dc-c4` on eventeo. Proof plans:
+
+- `phi_add_int`: termwise `ee(−a(t+z)) = ee(−at)·ee(−az)`, `−az` an integer (`ee_add`, `ee_intCast`).
+- `phi_neg`: `conj (ee x) = ee (−x)` (`Complex.exp_conj`), `map_mul`, `map_sum`, `map_inv₀`, `Complex.conj_natCast`.
+- `norm_phi_le_one`, `phi_zero`: `norm_sum_le`, `norm_ee`, `card_range`; `ee 0 = 1`, `b⁻¹·b = 1`.
+- `norm_phi_le_inv`: `norm_geom_ee_le` (Dist) with `k = b`, then `‖b⁻¹‖ = 1/b`.
+- `norm_phi_sub_le`: termwise `‖ee u − ee v‖ = ‖ee(u−v) − 1‖ ≤ 2π|u − v|` (`Real.norm_exp_I_mul_ofReal_sub_one_le`),
+  `Σ_{a<b} a ≤ b²/2` (`Finset.sum_range_id_mul_two`).
+- `prod_phi_pow`: `digitProd_transform` with `f = 1`, `w = k`, `x = b^D y`; `b^i·b^D = b^(D+i)`; cast `(b^k : ℂ)⁻¹ = ∏ b⁻¹`.
+- `norm_prod_sub_prod_le`: induction on `n`; `∏x·x n − ∏y·y n = (∏x − ∏y)·x n + ∏y·(x n − y n)`.
+- `norm_phi_le_near` (D2.1): `H = b/2`, `b = 2H + b%2`; `Finset.sum_range_add` twice gives
+  `Σ = (1 + ee(−Ht))·Σ_{a<H} + Σ_{x<b%2}`; `‖1 + z‖² + ‖1 − z‖² = 4` (re/im), `four_distInt_le_norm_ee_sub_one`,
+  `‖1+ee u‖ ≤ 2 − 4‖u‖²`; `‖Ht‖ = H‖t‖` by `distInt_eq_abs` at `n = H·round t`; `8H³ ≥ (b−1)³`.
+- `norm_phi_le_rho` (D2.2): split at `‖t‖ ≥ 1/b` (`norm_phi_le_inv` ≤ 1/2) else `norm_phi_le_near` and
+  `25(b−1)³ ≥ 18b³` (`b = 10 + k`).
+- `env_nonneg`, `env_le_one`: unfold `gam`; `m ≥ 2` gives `0 < 1/(2(m−1)) ≤ 1/2`.
+- `cell`: `w = i + 1 + m`, `z = h / b^(m+1)`; `b^i·h/b^w − z = (h % b^(m+1))/b^(m+1)`; `(h % b^(m+1))/b^m = digit`
+  (`Nat.mod_mul_right_div_self`), `Nat.div_add_mod`.
+- `norm_phi_le_env`: `k = ⌊b·fract c⌋₊ < b`; `t − c − n₀ ∈ ((j−1)/b, (j+1)/b)` with `n₀ = z − ⌊c⌋` (or `− 1` if
+  `a < k`); helper: an `x` with `x − n₀ ∈ (lo, hi)`, `δ ≤ lo`, `hi ≤ 1 − δ` has `δ ≤ distInt x`; so
+  `‖t−c‖ ≥ (m−1)/b` and `norm_phi_le_inv`; `m ≤ 1` by `norm_phi_le_one`.
+- `sum_env_le` (D9, a shorter route): `a ↦ (a + b − k) % b` is a bijection of `range b` (injective + card);
+  `gam(min j (b−j)) ≤ gam j + gam (b − j)`; `Σ_{j<b} gam j ≤ 2 + H_{b−1}/2`, `Σ_{j<b} gam(b−j) = 1 + H_{b−1}/2`,
+  `H_{b−1} ≤ 1 + log(b−1) ≤ 1 + log b` (`harmonic_le_one_add_log`). No parity cases.
+
+### C3 result (18:14 UTC): complete, no `sorry` in `Uniform` or `Model`
+
+All 7 open statements of `Uniform` and all 5 of `Model` proved **as stated** (no deviation, no request; `Smooth`
+not used at all: `chiJ_expansion` needs no `xJ_fixed`, the integer `J(s_P − P)/(b − 1)` comes from `dsum_modEq`).
+Commits in `dc-c3`: `67c4980` (Uniform), `907a8e5` (Model); handed in (integration merge `e6c2b18`), full
+`nice -n 10 lake build` exit 0, 47 `sorry` warnings, none in `Uniform`/`Model`. D1 went through as written.
+
+| module | name | status |
+|---|---|---|
+| Core.Uniform | `U_zero`, `U_support`, `sum_U_mul`, `sum_U_mul'`, `sum_U`, `U_char`, `U_conv` | proved |
+| Core.Model | `chi_expansion`, `chiJ_expansion`, `chi_coeff`, `chiMod_coeff`, `inversion` | proved |
+
+Auxiliary lemmas (public, namespace `DigitSum`): Uniform `sum_fin_mem_Icc`, `sum_card_smul` (the counting identity
+for any `AddCommMonoid`), `ee_sum` (`e(Σ) = Π e`), `card_append` (via `Fin.appendEquiv`, `Fin.sum_univ_add`); Model
+`pval_cast`, `pval_lt` (from the range clause), `ee_dsum`, `local_transform` (`b⁻¹Σ_a e(ca)e(−ax) = φ(x − c)`),
+`fJ` (a definition: the digit weights of `χ_J`), `mid_filter`, `edge_filter`, `edge_disj`, `fJ_transform`,
+`fJ_prod`, `FhatJ_eq`, `phase` (the identity of Lemma 7.2), `sum_U_shift` (reindex `y = v − e` over a superset of
+the support), `chiMod_term` (D1 (ii) for one `t`).
+
+Imported statements used as they stand (still `sorry` in their modules at C3's start): `dsum_le`, `dsum_modEq`,
+`sP_eq`, `sEdge_le` (Basic); `digitProd_inversion`, `sum_ee_div`, `coeff_extract` (Fourier, proved meanwhile by C2).
+All were strong enough.
+
+Pitfalls met: `simp only at h` with no lemmas fails ("no progress") when `digitProd_inversion`/
+`sum_fiberwise_of_maps_to'` are applied to explicit lambdas: their types are already beta-reduced, just `rw`.
+`Complex.ofReal_inv` (not `ofReal_div`) after `div_eq_inv_mul` inside `simp only`. `Finset.sum_fiberwise_of_maps_to'`
+(the primed form, `f` of the fibre value) is the right tool for "group by the value". `linarith` multiplies out
+products such as `(w − 2D)(b − 1)` (nonlinear monomials become atoms), so the support bounds needed no `nlinarith`.
+Do not write to `/tmp` on eventeo (the brief: home only); build logs went to `~/research/leanc/c3build.log`.
+
+## Runner C5a (2026-12-11, from 18:16 UTC): `Core/Basic`, `Core/Residue`, `Core/PolySize`
+
+Clone `~/research/leanc/dc-c5a` on eventeo. Proof plans:
+
+- `sum_digit_mul_pow`: induction on `w` generalising `N`; `sum_range_succ'`, `digit_succ`, `N%b + b·(N/b) = N`
+  (`Nat.mod_add_div`); `b = 0` contradicts `N < 0^(w+1)`.
+- `dsum_le`: `Finset.sum_le_card_nsmul`, `digit_lt` ⟹ `digit ≤ b − 1`. `sEdge_le`: same on both sums,
+  `card (Ico (w−D) w) ≤ D`.
+- `dsum_modEq`: cast `sum_digit_mul_pow`; `(b−1) ∣ Σ digit·(b^i − 1)` by `Finset.dvd_sum`, `sub_dvd_pow_sub_pow b 1 i`.
+- `prob_eq_avg` (`Finset.sum_boole`), `avg_mono` (`sum_le_sum`, divide by `M ≥ 0`), `prob_le_one`
+  (`card_filter_le`, `div_le_one`, `M = 0` gives 0), `avg_const` (`sum_const`, `card_range`).
+- `sP_eq`: `Finset.sum_range_add_sum_Ico` (`D ≤ w`) and `Finset.sum_Ico_consecutive` (`D ≤ w − D ≤ w`).
+- `nu_bracket`: count = Σ over residues `x < b − 1` with `P(x) ≡ s` of `#{t < M : t ≡ x − m₁}`; each count `c`
+  satisfies `|(b−1)c − M| ≤ b − 1` (`Int.Ico_filter_modEq_card` or a direct floor argument); sum over `RP` residues.
+- `RP_zero`: `P(m₁+t) ≡ P(x)` for `x = (m₁+t) mod (b−1)` (`eval_modEq`, `Int.emod_emod_of_dvd`), so no `t` counts
+  for `ν`; `sP ≡ P(m₁+t)` (`dsum_modEq`, `pval` cast from `hR`), so `sP = s` is impossible too.
+- `pow_sub_pow_le`: induction on `i` with `m^(i+1) − n^(i+1) = m(m^i − n^i) + n^i(m − n)`.
+- `poly_size`, `poly_mono`: D7 verbatim (`eval_eq_sum_range`, split off the top term, `geom_sum_mul`).
+- `polyData_C`: `poly_mono` at `m₁ + t ≤ m`, `P(m) < b^w` (`Nat.lt_base_pow_length_digits`), `b^(w−1) ≤ P(m)`
+  (`Nat.base_pow_length_digits_le`) with `poly_size`.
+- `count_eq`: `card_nbij'` by `n = m₁ + t`, `dsum_eq_digits_sum` with `PD.range`; `m · (c/m) = c` (`m = 0` trivial).
+
+### C4 result (18:29 UTC): complete, no `sorry` in `Phi` or `Envelope`
+
+Commits in `dc-c4`: `40fb418` (Phi, all ten), `9523e85` (Envelope, all five), both handed in; full
+`nice -n 10 lake build` in the integration repository exit 0. Every statement proved exactly as C0 compiled
+it: **no deviation, no request.** (One commit per module rather than per lemma: every lemma of each module
+compiled in the first or second build.)
+
+| module | name | status |
+|---|---|---|
+| Core.Phi | `phi_add_int`, `phi_neg`, `norm_phi_le_one`, `phi_zero`, `norm_phi_le_inv` | proved |
+| Core.Phi | `norm_phi_sub_le`, `prod_phi_pow`, `norm_prod_sub_prod_le`, `norm_phi_le_near`, `norm_phi_le_rho` | proved |
+| Core.Phi | `tau_ineq`, `rho_pow` | proved (C0) |
+| Core.Envelope | `env_nonneg`, `env_le_one`, `cell`, `norm_phi_le_env`, `sum_env_le` | proved |
+
+**D2** went through as written (pairing `a ↔ a + H` with `b = H + H + r`, `Finset.sum_range_add` twice; the
+parallelogram identity by `re`/`im`; `‖Ht‖ = H‖t‖` by `distInt_eq_abs` at `n = H·round t`). **D9** went through
+by a shorter route: `γ(min(j, b − j)) ≤ γ(j) + γ(b − j)`, then `Σ_{j<b} γ(j) = 2 + H_{b−2}/2` and
+`Σ_{j<b} γ(b − j) = 1 + H_{b−1}/2` (reflection), total `≤ 3 + H_{b−1} ≤ 4 + log b`: no parity cases, no
+`⌊b/2⌋`.
+
+Private helpers: Phi `ee_zero'`, `conj_ee` (`conj (ee x) = ee (−x)` from `ee_mul_conj 0 x`), `norm_sum_ee_le`
+(`‖Σ_{a<n} ee(g a)‖ ≤ n`), `norm_ee_sub_le` (`‖ee u − ee v‖ ≤ 2π|u − v|`), `norm_one_add_ee_le`
+(`‖1 + ee u‖ ≤ 2 − 4‖u‖²`); Envelope `gam_nonneg`, `gam_le_one`, `gam_two`, `distInt_ge_of_mem`
+(`x − n₀ ∈ (lo, hi)`, `δ ≤ lo`, `hi ≤ 1 − δ` ⇒ `δ ≤ ‖x‖`), `sum_gam_two` (`Σ_{j<m} γ(j+2) = H_m/2`).
+
+**Pitfalls met:** `gcongr`/`congr 1` on goals with `(b:ℂ)⁻¹ * Σ …` and `phi (b^k)` timed out (`whnf`/`isDefEq`):
+use `mul_le_mul_of_nonneg_left` and `congrArg (fun z => ((b:ℂ)^k)⁻¹ * z)` instead. `rw [inv_pow]` in `prod_phi_pow`
+leaves `((b:ℂ)^k)⁻¹`, not `(b⁻¹)^k`. `push_cast` on `(((h / B : ℕ) : ℤ) : ℝ)` produced a real division of casts:
+`rw [Int.cast_natCast]` and `generalize` the two casts first. `by have … := by exact_mod_cast hb; linarith`
+on one line binds `linarith` to the inner `by`. `div_add_div_same` does not exist (use `← add_div`);
+`Finset.sum_image` needs `(f := …)` when used with `exact … .symm`. `harmonic_succ`, `harmonic_le_one_add_log`,
+`Finset.sum_range_reflect`, `Nat.mod_mul_right_div_self`, `Nat.ModEq.add_right_cancel'`, `min_choice`,
+`div_le_div_iff₀`, `div_lt_div_iff₀`, `div_le_iff₀'`, `pow_le_pow_iff_left₀`, `Real.norm_exp_I_mul_ofReal_sub_one_le`
+exist as used. A concurrent full build by another runner in the integration repository made one of my full
+builds fail (`Params.olean` missing); a rebuild a minute later was clean.
+
+Next for the core: nothing left in C4.
+
+### C5a result (18:29 UTC): `Basic`, `Residue`, `PolySize` complete, no `sorry`
+
+All 16 open statements proved **as stated** (no deviation, no request). Commits in `dc-c5a`: `1733e70` (Basic),
+`5cb5edb` (Residue), `4507e64` + `7af44c4` (PolySize); handed in after each module; last integration merge
+`946b692`, full `nice -n 10 lake build` exit 0, `sorry` warnings left only in `Smooth` (9), `Transfer` (1),
+`Params` (4), `Main` (2).
+
+| module | name | status |
+|---|---|---|
+| Core.Basic | `sum_digit_mul_pow`, `dsum_le`, `dsum_modEq`, `prob_eq_avg`, `avg_mono`, `prob_le_one`, `avg_const`, `sP_eq`, `sEdge_le` | proved |
+| Core.Residue | `nu_bracket`, `RP_zero` | proved |
+| Core.PolySize | `pow_sub_pow_le`, `poly_size`, `poly_mono`, `polyData_C`, `count_eq` | proved |
+
+Auxiliary lemmas (public, namespace `DigitSum`): Basic `digit_le` (`digit ≤ b − 1`); Residue `count_res_bound`
+(`|q·#{t < M : c + t ≡ x (q)} − M| ≤ q`, from Mathlib's `Nat.count_modEq_card` after reducing the condition to
+`t ≡ ((x − c) % q).toNat [MOD q]`), `card_fiber_res` (the count of `P(m₁ + t) ≡ s` as a sum over the residues
+counted by `R_P`, `Finset.card_eq_sum_card_fiberwise` with `t ↦ ((m₁ + t) % q).toNat`); PolySize `eval_split`
+(`P(x) = ℓx^d + Σ_{i<d} γ_i x^i`), `low_sum_bound` (`2|Σ_{i<d} γ_i m^i| < m^d` for `m ≥ 2H + 1`, `geom_sum_mul`),
+`two_H_lt` (`(dH)² ≤ m ⟹ 2H + 1 ≤ m`).
+
+**D7 went through as written**, with one cosmetic change: the low terms are bounded over all `i < d` (the `i = 0`
+term is 0), so the sum is `≤ d·H(d − 1)(m − n)m^(d−2)` and the step needs `m ≥ d(d − 1)H` (from `(dH)² ≤ m`)
+instead of `H(d − 1)²`. Lemma 9.1: `b = 2` needed no separate case (modulus 1 is handled by the same count).
+
+**`gE`:** nothing in `Basic`, `Residue` or `PolySize` uses `gE` or `WeylTop.Expo`; these modules do not need it.
+
+Pitfalls met: `Finset.card_eq_sum_card_fiberwise`'s maps-to hypothesis arrives in the `↑s` (coe) form: include
+`Finset.mem_coe` in the `simp only`, else `⟨_, _⟩` meets `List.Mem`. `rw [← ih]` with `ih : … = N / b` rewrites every
+`N / b` in the goal: prove the side identity by `calc … _ = b * (N / b) := by rw [ih hN]`. In the integration
+repository a `git pull` that needs a merge commit fails (no committer identity there): pull the integration
+repository into the clone first so the hand-in fast-forwards. I set `pull.rebase false` in both repositories' local
+config (Git now refuses divergent pulls without it).

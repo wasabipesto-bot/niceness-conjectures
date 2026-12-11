@@ -93,3 +93,24 @@
   onto itself (`Finset.prod_nbij'`), not a reflection of the whole range.
 - **A small general lemma absent from Mathlib:** a product of factors in [0, 1] with one factor ≤ ρ in each
   of n disjoint consecutive blocks is ≤ ρⁿ (`prod_le_pow_of_blocks`, 25 lines).
+
+- **C2, 2026-12-11.** D3 (arc lemma) holds with constant **1** instead of 2, by a shorter argument than D3 (b)–(c):
+  on the arc set the map `h ↦ (⌊h/b^(w−p)⌋, h mod b^s)` is injective (same prefix ⇒ `|h − h'| ≤ 2V < b^s`, same
+  residue ⇒ equal), so `Σ ≤ (Σ_π A)(Σ_l B) ≤ G^(p+s)`; no `T_π`, no `G ≥ 1`, no `g ≤ 1` needed in (c). The written
+  Lemma 4.1 (constant 4) can be stated with 1 at no cost; this halves the "Ebig" leading constant 2·G^(p+s) and the
+  level-mass term if anyone wants sharper constants (not done: statements unchanged).
+- **C3, 2026-12-11.** (1) `Model` does not need `Smooth`: Lemma 7.2's χ_J identity uses only `(b − 1) | s_P(n) − P(n)`
+  (Lemma 7.1), not the periodicity of x_J, so the import `Model → Smooth` (C0 deviation 1) is only for the
+  definition `xJ`; moving `xJ` into `Basic` would remove the coupling of C3 and C5. (2) `sum_U_mul` holds for
+  weights in any `AddCommMonoid` (`sum_card_smul`): one lemma serves the real and the complex version.
+  (3) D1 (ii) is cleaner per `t` (`chiMod_term`) and the shift `y = v − Σ^edge` is a sum over a superset of the
+  support (`sum_U_shift`); no case split on the window.
+- **C4, 2026-12-11.** (1) D9 / Lemma 3.1 (b) needs no parity cases: `γ(min(j, b − j)) ≤ γ(j) + γ(b − j)` and the two
+  sums are `2 + H_{b−2}/2` and `1 + H_{b−1}/2`, so `Σ_a g_c(a) ≤ 3 + H_{b−1} ≤ 4 + ln b` in a dozen lines.
+  (2) Lemma 3.3 holds with `π(b − 1)` in place of `πb` (`Σ_{a<b} a = b(b − 1)/2`); not used. (3) Lemma 3.1 (a) reduces to
+  one general fact worth a name: if `x − n₀ ∈ (lo, hi)` with `δ ≤ lo`, `hi ≤ 1 − δ` then `‖x‖ ≥ δ` (no case on the
+  nearest integer beyond `n ≤ 0` / `n ≥ 1`).
+- **C5a, 2026-12-11.** (1) Lemma 10.1 needs less than `m ≥ (dH)²`: (b) needs only `m ≥ 2H + 1`, (a) only
+  `m ≥ d(d − 1)H` (counting the vanishing `i = 0` term; `H(d − 1)²` with D7's count). Not used: statements unchanged.
+  (2) Lemma 9.1 is Mathlib's `Nat.count_modEq_card` (`count = M/q + [v % q < M % q]`) plus a fibre sum over
+  residues; no case `b = 2` needed.
