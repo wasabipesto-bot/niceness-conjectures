@@ -1,0 +1,1080 @@
+# Experiment records
+
+The laboratory record of each experiment behind this repository, newest first: what was asked, the
+commands, the numbers, the verdict. These are entries of the research program's notebook, published as
+written apart from mechanical edits; entries on other subjects are left out. Identifiers (for example
+`C10D.1`) are the ones the other files cite. See the README for the vocabulary.
+
+## LEANC.A Theorem A (the inverse theorem for the top coefficient, explicit exponents) proved in Lean 4 and audited (2026-12-11 16:03–16:44 UTC; eventeo; `LEANC/weyl-top/`)
+
+- **What.** Lake package `WeylTop` (Lean v4.36.0, Mathlib v4.36.0): `WeylTop.top_coefficient_inverse` (d ≥ 1, real
+  coefficients γ₀…γ_d, M ≥ 1, 0 < δ ≤ 1: |Σ_{m<M} e(P(m))| ≥ δM ⟹ ∃ 1 ≤ Q ≤ 2^(a_d)δ^(−e_d), ‖Qγ_d‖ ≤
+  2^(c_d)δ^(−f_d)M^(−d)), with `expo` the recursion of `C10U/PROOF.md` §0.2; `expE_closed`, `expF_closed`,
+  `expo_table` (d ≤ 6, by `decide`), `expo_props` (g_d ≥ 10, f_d ≥ e_d, f_d ≥ d, e_d + f_d ≥ 8 for d ≥ 2).
+  Modules: Basic 187, Expo 187, VanDerCorput 127, Vinogradov 120, Main 353 lines.
+- **How.** One formaliser (brief `LEANC/BRIEF-A.md`): 33 minutes, 271k tokens, nine local commits (skeleton
+  with `sorry`s at 16:09; Lemmas 1.1–1.4 at 16:17; the induction at 16:28; Lemma 1.5 at 16:33). My check of the
+  hand-back on eventeo: no forbidden word in any source; `lake env lean Check.lean` prints
+  `[propext, Classical.choice, Quot.sound]` for the five statements; the main statement is the brief's.
+- **Audit** (a fresh agent, brief `LEANC/BRIEF-AUDIT.md`, 10 minutes, 144k tokens; `LEANC/weyl-top/AUDIT.md`,
+  logs `LEANC/weyl-top/audit/`): rebuild of the mirror in its own checkout, exit 0, "Build completed successfully
+  (18262 jobs)", no Mathlib file compiled; axioms as above; `expo` = the written recursion for every d ≥ 1 (proof
+  by induction; Python agreement for d ≤ 40); every difference from the written statement equivalent (Q ∈ ℕ;
+  γ : ℕ → ℝ; `δ⁻¹ ^ n` = (δ⁻¹)ⁿ; `distInt x = |x − round x|`); content at d = 2: γ₂ = 1/4, M = 4000, δ = 0.7 gives
+  |S| = 2828.4 ≥ 2800, bound 0.0348 with Q ≤ 130, so 4 | Q (re-derived by me by hand).
+- **Routes that differ from the written proof** (statements unchanged): d = 1 by the chord bound |e(x) − 1| ≥ 4‖x‖;
+  f_{d−1} ≥ d − 1 from the recursion directly; Lemma 1.2 allows ε = 0. **Not proved:** the side remarks of
+  Lemma 1.5 (which entry of each maximum is largest; closed form of g_d; monotonicity).
+- **Opportunities noted** (`LEANC/IDEAS.md`): δ ≤ 1 is redundant in Theorem A; the d = 1 case has a factor 2 of
+  slack that integer exponents cannot carry. Neither changes a threshold (for cubes the threshold is set by
+  x₀(g), not by 2^(2a+c+4)).
+- **Verdict.** Package A meets its definition of done. My estimate was one to two days; it took under an hour
+  including the audit. Theorem A needed no analysis outside Mathlib's elementary library; the two packages for
+  Theorems B and C do (a local limit theorem, product formulas, many numerical inequalities), so I do not scale
+  their estimates by this ratio yet.
+
+## C10U.1 One self-contained proof of the digit-sum theorem: written, read four ways, repaired (2026-12-11 14:45–15:22 UTC; ivory; `C10U/`)
+
+- **Why.** The project owner, 2026-12-11: "Continue that work now until the final self-contained proof and statement is
+  complete". The theorem was proved across seven files in layers of "used unchanged" and "replaced"
+  (34,000 words). Done-criteria fixed first: `C10U/SKETCH.md`.
+- **What exists.** `C10U/PROOF.md` (15,400 words; first version `PROOF-v1.md`): **Theorem A** (inverse theorem for
+  the top coefficient of an exponential sum with a polynomial phase, explicit exponents, every degree),
+  **Theorem B** (the local limit theorem for s_b(P(n)) on an interval of n), **Theorem C** (the final statement:
+  for d ≥ 2, every integer b ≥ B₀(d), every P ∈ ℤ[X] of degree d with leading coefficient ℓ ≥ 1 and P ≥ 0 on ℕ, all
+  0 ≤ n < m: the count of n with s_b(P(n)) = s is m·R_P(s)·U_w(s)·(1 + η)(1 + ϑ) in the central window, with explicit
+  ϑ, η → 0; a remark gives the range w ≥ max(b, 2^a′) for any leading coefficient). Nothing is cited but classical
+  facts (A0)–(A10) of its appendix. `check.py` (exit 0, 34 s) re-verifies every exact identity at toy size, the
+  exponent arithmetic of Theorem A for d ≤ 6, every numerical inequality at extreme parameters, B₀(d) and the
+  tables. No mathematics was added and no constant re-tuned.
+- **Who did what.** Prover: one agent, 21 minutes, 430k tokens, from my brief (statements fixed by me;
+  `BRIEF-PROVER.md`). **Readings of the unified text:** (1) mine, every section line by line, every constant of
+  §§1–11 recomputed: no error found; I passed one wrong decimal (15·ln 13.62) and four sentences that were false
+  as written. (2) Cold checker A (5 minutes, allowed to open only `PROOF.md`; analytic half, §§1–7): **no
+  error and no gap**; own experiments (`checkA/`: Theorem A's arithmetic to d = 7, the arc lemma by brute force
+  over 2,025 cases, the dichotomy at twelve bases, every rounded constant two digits further). (3) Cold checker B
+  (5 minutes, same rule; §§7–11 and the assembly): **no error and no gap in Theorems B and C**; three slips;
+  own experiments (`checkB/`: exact U_N against the Gaussian at seven bases, the edge average on 400 instances,
+  part (ii) in 60-digit decimals, the range grid, the lemma on m₀(P) over 136,440 cases). (4) Outside referee
+  GPT-6.2 Astra, $1.01 (`ADVISOR/2026-12-11-c10u-referee.md`): all seven parts "correct"; "no missing specialist
+  estimate or unverified substantive lemma hypothesis"; four sentences false as written on which nothing
+  depends; notation collisions; a sharper remark (the cap on the leading coefficient can be replaced by
+  w ≥ max(b, 2^a′)); a more careful description of the 2011 paper.
+- **Slips the consolidation exposed in the sources** (none changes a theorem): `C10D/PROOF.md` used
+  b²/(b² − 1) ≤ 1 + 10⁻¹⁰⁰ without a reason (true since ln b > 151) and took "x₀(g) ≥ 151" from a table for d ≤ 6
+  (now proved for every g ≥ 10); a value I had inserted on 12-10 was rounded the wrong way (1.0234 for 1.0233…);
+  `C10/PROOF.md` counted two rationals in an arc that holds one.
+- **Repairs applied by me** (first version kept; script re-run, exit 0): the false sentences (the sum of a product
+  envelope; the centred one-digit identity at non-zero integers; "=" for "≤"; the sign of a derivative below 7);
+  the parameter 17Y renamed c_ρ; "b-smooth" defined for integers; laws on integer points; prerequisites (A0);
+  bracketed test labels declared evidence, not premises; §0.6 quotes the 2011 problem and says what that paper
+  proves; the remark with the explicit range; rounded values restated as inequalities.
+- **Done-criteria** (`SKETCH.md`): (a) my reading, (b) two cold checkers, (c) outside referee, (d) repairs with
+  the first version kept and the checks re-run: all met. Rule 3 (an error in a source that changes the theorem):
+  did not occur.
+- **What it still is not.** Read by a human; formalised; a statement below B₀(d), outside the window, or for
+  integer-valued polynomials with rational coefficients. The constants of Theorem A cannot be tested at
+  reachable sizes; its proof is two pages and was read by four readers.
+- **Cost.** Subagents: three (prover, two checkers). Outside model $1.01 (December $7.43 of $10).
+
+## C10B.1 The digit-sum theorem in every integer base above the threshold, not only prime powers (2026-12-11 05:43–06:09 UTC; ivory; `C10D/PROOF-ALLBASES.md`)
+
+- **What was established (written, not in Lean).** Theorem S_P and Corollary S_P of C10D.1 hold for every integer
+  base b ≥ B₀(d) (e^151.38, e^946.23, e^5650.73 for d = 2, 3, 4) with the same statement, except that the number of
+  edge positions D becomes D_b = D + ⌈λ_b·K₁⌉ − K₁, λ_b = max over primes p | b of ln b/(v_p(b)·ln p) (1 for a prime
+  power, log₂ b exactly when b ≡ 2 mod 4). At d = 3 (a′ = 0, A = 1): D_b = 167 + ⌈61λ_b⌉: 228 for prime powers, 370
+  for powers of ten. The clean condition "w ≥ b" still suffices; for fixed b, D_b = O_b(ln w).
+- **Why it is short.** `C10S3/PROOF-PRIMES.md` §1 had already audited every lemma for "any integer b"; the prime
+  power is used in one lemma only, the dichotomy for a rational r of denominator ≤ b^K against the points J/(b − 1)
+  (SP Lemma 6.3ᵖ). Its general form (Lemma 6.3^b): if r − J/(b − 1) has only primes of b in its denominator, bⁱr
+  reaches J/(b − 1) modulo 1 from i ≥ λ_bK on (instead of K); otherwise ‖bⁱr − J/(b − 1)‖ ≥ b^(−K−1) for every i, with
+  the same recurrence; at most one J is of the first kind (gcd(b, b − 1) = 1). Only the first index moves, so the
+  middle positions must start at D_b ≥ λ_bK₁; every other inequality is monotone in D.
+- **Kill criteria** (`C10D/SKETCH-ALLBASES.md`, written first). K1 (no other use of the prime power): passed, by
+  the checker's audit and SP §1. K2 (the lemma by brute force at composite bases): passed twice
+  (`C10D/check_allbases.py`: every reduced r and every J at 17 (b, K) pairs, strided at 4 more, 600,000 pairs,
+  61 s; the checker's own program: 14 pairs exhaustively and bases up to 2310, up to 37 million pairs a run; no
+  violation; the stabilisation index equals max_p ⌈⌊K·log_p b⌋/v_p(b)⌉ ≤ ⌈λ_bK⌉). K3 ("w ≥ b" survives): passed
+  (the chain of §3; grid `[§C]`, margins ln(λ/10⁻³) ≤ −56, ln(W_low,b/w) ≤ −134).
+- **Readings.** Written by me (the first proof in this line not written by a prover agent). One independent
+  checker that saw only the proofs (16 minutes, `C10D/check5/`): **"no error found"**; the audit of every step that
+  uses arithmetic of the base; every constant of §3 recomputed; exact identities and the edge-aware model at
+  bases 6, 10, 12, 15; three wording slips (O_b(ln w) for fixed b, not O((ln w)²); the worst-case number is a value
+  at the threshold, not a bound; equality λ_b = log₂ b iff b ≡ 2 mod 4), repaired by me (`PROOF-ALLBASES-v1.md`
+  kept). My brief asked the checker to prove the lemma before reading it, which it could not do since the lemma
+  is in the file it had to read first; it derived the exact index independently instead. **No outside referee**
+  (budget: December is at $6.42 of $10; the extension is two pages and its one lemma is elementary).
+- **What it is not.** A statement below B₀(d); a result any human has read; anything for the search.
+
+## L7.10 Literature sweep #10, 2026-12-06 to 2026-12-11: the inverse theorem's statement is in Tao's notes; nothing found for the local limit theorem (2026-12-11 05:46–05:58 UTC; one agent, 10 minutes; `L7/BRIEF-2026-12-11.md`, `L7/2026-12-11.md`)
+
+- **Statement A (the top-coefficient inverse theorem of C10D, Part I): known in shape.** T. Tao, *254B Notes 1:
+  Equidistribution of polynomial sequences in tori* (2010; *Higher order Fourier analysis* §1.1): Lemma 10 (the
+  Vinogradov lemma), **Exercise 21 (the top coefficient only: a non-zero k ≪ δ^(−O(1)) with ‖k·α_s‖ ≪ δ^(−O(1))/N^s)**,
+  Lemma 11 (all coefficients); the route is ours. I read the page myself (the three statements and the sentence
+  "The above exercise only controls the top degree coefficient…"): confirmed. Explicit, ε-free exponents for every
+  degree were not found; the classical explicit inverse theorems (Baker 1982, corrected 1992; Baker–Chen–
+  Shparlinski 2024; Hu, arXiv:2609.02478) have exponent about d with N^ε losses and δ above a power of N.
+  A Lean statement of the same theorem with unspecified constants was merged into TauCetiProject/TauCetiRoadmap on
+  2026-12-01 (pull request 3267; verified by me through the GitHub API).
+- **Statement B (the local limit theorem of C10D, Part II): not found**, for any degree ≥ 3, in any base; nothing
+  from 2025–2026. For squares no written theorem over ℤ with a quotable main term was found (only a claim that the
+  methods permit it, and Morgenbesser 2010 for ℤ[i], not read), so there is no published main term to compare with.
+- **A lead, not verified:** the 2011 paper's own "q large" hypothesis may come from the same mechanism as ours (the
+  L¹ norm of the digit function's Fourier transform is q^(o(λ))); to be read in the paper before any description
+  of where our mechanism comes from.
+- **Not read this week:** every source that is a PDF only (Green–Tao 2012, the Drmota–Mauduit–Rivat papers,
+  Baker–Chen–Shparlinski). The agent's attempt to extract PDF text with `uv run --with pypdf` was declined by the
+  harness; it stopped, and I have not tried another route.
+- **Listings:** arXiv math.NT (195), cs.DS (137), cs.CC (89) for the week: nothing on digits of polynomial values
+  or on joins. Mesa 26.3.2 (2026-12-09) fixes an RDNA4 code-generation bug: "aco/sched_vopd: fix
+  independence checks. We must ignore potential byte offsets." (commit `1346a1a` on the 26.3 branch, read by me from
+  the branch's log; Cc: mesa-stable, no Fixes tag, so every earlier stable version has it, 26.1.6 included); found
+  through wrong results in an unrelated workload on an R9700. Our device tests passed on the RX 9070 XT at 26.1.6
+  on 2026-12-03, so nothing suggests our kernels are affected; noted under the known-answer item of `DECISIONS.md`. Dan's repository unchanged at `8849265`.
+- **What changed here because of it:** Part I is now described as the explicit-constant version of a known
+  statement, in `C10D/PROOF.md` (I.3), `FINDINGS.md` and `DECISIONS.md` item 12.
+
+## C1.0 Conjecture 1 at base 32: counter adapted and validated, prediction frozen, count launched on the M4 (2026-12-10 05:55–06:28 UTC; one engineer, 33 minutes; `C1/`)
+
+- **What runs.** The pair-balanced level counts Q_j(32) for (n, n²): 338,267,855,850,524 candidates
+  (n from 1,125,899,906,842,624 to 6,369,051,672,525,772, 11 + 21 digits, n ≡ 0 or 30 mod 31), in 720 restartable
+  pieces, six processes at low priority on the M4, `~/claude/runs/pairs32-1210/` there. Launched
+  2026-12-10T06:17:55Z; after ten minutes 7.93 × 10⁸ candidates/s (7.6 ns per candidate per process), no error
+  line; expected finish about 2026-12-15 05:00 UTC. Collect with `bash C1/src/collect32.sh` (it deletes
+  nothing on the M4); it has been tested on synthetic input only.
+- **The counter** (`C1/src/pairs.c`, from C8's): sixteen 4-bit fields fill the 64-bit word. The argument the
+  counter relies on (no field above 14 on the counted path) holds; the side argument of C8's README (a total
+  below 2⁶⁴) does not hold at sixteen fields and is not relied on: every counted verdict is redone exactly
+  (`C1/NOTES.md`). Base 16 has no candidates at all (no length split), so it cannot serve as a check.
+- **Validation before the count** (`C1/README.md`, `C1/runs/`): bases 12, 14, 18, 20 in full against the Python
+  reference, equal; base 24 in full (7,617,937,806 candidates) identical to C8's log line for line; base 32, five
+  windows of 2.7 × 10⁸ candidates with every candidate through the exact path, on ivory and on the M4: no
+  MISMATCH, equal checksums and histograms; one window of 2.1 × 10⁶ candidates against pure Python, equal. Not
+  exercised at base 32: a root of level 0 or 1 (none fell in a window; same code as at bases 24–30).
+- **Prediction frozen at 2026-12-10T06:17:20Z**, 35 s before the launch (`C1/model/pred_v3_b32.txt`, hashes in
+  `pred_done_b32.txt`): Q₀ = 1,594.03, Q₁ = 96,475.39, m(m − 1)Q₀/(4Q₁) = 0.9914; total pair-balanced 15,132,298.
+  My brief named `edge_model3.py` as the frozen model; that file was written after the base-30 count. The engineer
+  froze the right one (`edge_model2.py 32 3`, the run behind base 30's prediction); the other gives the same
+  numbers at the same setting (`model/check_model3_b32.txt`, checked by me). Rule 1 of `C1/SKETCH.md` corrected.
+- **Verdict rules** (fixed before the count, `C1/SKETCH.md`): pooled last step over bases 30 and 32: deficit if
+  ≤ 1 − 3σ, none at the level measured if within 2σ of 1. Nothing is known yet.
+
+## C10D.1 The digit-sum local limit theorem for every degree and every integer polynomial; the cube threshold at e^946 (2026-12-10 05:50–06:26 UTC; ivory; `C10D/`)
+
+- **What was established (written, not in Lean).** `C10D/PROOF.md`. Part I, **Proposition W_d**: if
+  |Σ_{0≤m<M} e(P(m))| ≥ δM for a real polynomial of degree ≤ d with coefficient γ_d at m^d (any M ≥ 1, 0 < δ ≤ 1), some
+  1 ≤ Q ≤ 2^(a_d)·δ^(−e_d) has ‖Qγ_d‖ ≤ 2^(c_d)·δ^(−f_d)·M^(−d); (a, e, c, f) = (6, 2, 16, 6), (31, 10, 74, 26),
+  (129, 42, 403, 134), (518, 170, 2087, 690) for d = 2…5; e_d = (2/3)(4^(d−1) − 1), f_d = (d − 1)e_d + 2d. Part II,
+  **Theorem S_P and its Corollary**: for d ≥ 2, P ∈ ℤ[X] of degree d, leading coefficient 1 ≤ ℓ ≤ b^a′ (a′ ≤ log₂ b),
+  P ≥ 0 on ℕ, prime power b ≥ B₀(d) = e^151.38, e^946.23, e^5650.73 (d = 2, 3, 4), m ≥ (dH)², w the digit length of
+  P(m): #{0 ≤ n < m : s_b(P(n)) = s} = m·R_P(s)·U_w(s)·(1 + η)(1 + ϑ) in the window |s − c_w| ≤ C·b·√w,
+  C ≤ 0.33√(ln w), with |ϑ| ≤ 25(C + 1)D/√w + 0.43w^(−1/3) + 1.48b^(−1/2)w^(−0.0465), |η| ≤ (b − 1)/m, for w ≥ b (or
+  W_low ≤ w < b and (C + 1)D/√w ≤ 10⁻³); 0 when R_P(s) = 0. At d = 3, a′ = 0: D = 228 (was 1874) for w ≤ b,
+  ≤ 67.6·log_b w + 190.1 beyond; W_low(1, b) = 456 + 63⌈88.77·log₂ b⌉. It contains C10F.1's statement.
+- **Whose idea.** Mine, this morning, from re-reading S3 §4 and §7 and C10 §4: (1) the polynomial enters the cube
+  proof only through the transfer lemma; (2) that lemma uses only the top coefficient, while the constants 78 and
+  232 it quoted are those of the second coefficient (Step 4 of C10 Proposition 4.5); Steps 1–2 give an induction
+  on the degree for the top coefficient (`C10D/SKETCH.md`, with kill criteria K1–K4; my recursion
+  `C10D/director_w.py`: f = 8, 36, 176, thresholds e^190, e^1190, e^6895). The prover's: Dirichlet's lemma in the
+  small-M case, which lowers f_d by e_d (thresholds e^151, e^946, e^5651); the parameter τ₁ that keeps the edge
+  mass under control for large leading coefficients; the lemma m₀(P) = (dH)². Two numbers in my sketch were
+  mis-evaluated (e^152, e^6600 for my own recursion) and are corrected there with a note.
+- **Probe before the prover** (`C10D/probe.py`, `probe_1.out`–`probe_3.out`; 400,000 random n per case): no
+  off-lattice value in any case; with E edge digits kept at each end and the middle uniform, the total-variation
+  distance from the sample falls toward the sampling noise as E grows for nine (base, P) cases, degrees 2–5,
+  bases 6–27, non-monic and composite included (table in `SKETCH.md`); one row measured nothing (an interval of
+  4,915 integers) and is marked so.
+- **Readings.** Prover: one agent, 18 minutes, 304k tokens. **Mine:** Part I line by line against my own
+  derivation (every exponent, both hypotheses of Lemma 4.1, the table to d = 4 by hand); every changed inequality
+  of Part II recomputed (parameters at d = 2, 3, 4; items 1–7; E_small, E_big; §8.4 at D ≥ 60; (iii); m₀(P); the
+  Corollary's chain); my own list of every place where S3, SP, NX use a numerical size: no error found. **I did
+  compute the logarithmic derivative in II.7, saw that it is negative only from x > 5, and did not record that
+  the text said "x ≥ 4"**: the referee did. **Outside referee** GPT-6.2 Astra, $1.01
+  (`ADVISOR/2026-12-10-c10d-referee.md`): Part I "correct"; Part II correct with two numerical arguments to
+  repair (D ≥ 60 was only true for the table's exponents, the abstract input allowed D = 54; the derivative
+  claim); the audit "correct for the imported analytic steps", with S3 §8.5's two base-dependent facts to
+  re-justify; the corollary's cap a′ ≤ log₂ b made explicit; a qualified answer to the 2011 problem (prime-power
+  bases, ℤ[X], the central window, effective). **Independent checker** (one agent that saw only the proofs,
+  7 minutes, `C10D/check2/`): **"no error found"**; re-derived the induction before reading it (same recursion);
+  Table I to d = 7 in exact integers; the audit list ("no place is missed"); the same D = 54 slip; adversarial
+  polynomials (bX³, (b − 1)X² + 1, non-monotone); exact identities at bases 3–9 to 6·10⁻¹³; exact laws over 10⁵
+  values. (It wrote one scratch file with a shell heredoc instead of the file tool and said so.)
+- **Repairs applied by me** (`PROOF-v1.md` kept): Input W requires e + f ≥ 8; r from the exact bound; S3 §8.5's
+  two facts re-justified; "decreasing for x > 5"; "degree at most d"; the table's rounding directions
+  (1.14·10¹² → 1.141·10¹²; W_low 7,634,859 at the exact threshold, 7,634,922 at the rounded one); a remark for
+  leading coefficients above b^⌊log₂ b⌋; II.8's grid ratios marked as observations. `check.py` re-run by me before
+  and after: exit 0.
+- **Kill criteria.** K1 (induction closes): passed. K2 (no lower coefficient, coprimality or monotonicity
+  needed): passed, confirmed by both outside readings. K3 (agreement with `C10S3/PROOF-NX.md` at P = X³): passed
+  (same statement, smaller constants). K4 (probe): passed before the prover started.
+- **What it is not.** Read by any human; in Lean; a statement about bases below e^151 (d = 2), e^946 (d = 3) or
+  about bases that are not prime powers; about integer-valued polynomials with rational coefficients; about the
+  tails; anything that changes the search.
+- **Cost.** Subagents: one prover, one checker; outside model $1.01 (December $6.42 of $10).
+
+## C10F.1 The digit sum of cubes in a fixed base, prime-power bases, and all n ≤ m (2026-12-09 05:42–06:23 UTC; ivory; `C10S3/`)
+
+- **What was established (written, not in Lean).** (1) `PROOF-PRIMES.md`: Theorem S₃ holds for every prime power
+  b = pʲ ≥ B₀ = e^10812.159… = 2^15598.648… (same parameters and constants; "dyadic" becomes "denominator a power of p";
+  odd-b versions of three local lemmas). (2) Corollary F: with A := max(1, log_b w) it is a local limit theorem in a
+  **fixed** base: |ϑ| ≤ 25(C + 1)D/√w + 0.43w^(−1/3) + 1.48b^(−1/2)w^(−0.0465), D ≤ 563·log_b w + 1563 for w ≥ b; for
+  W_low(1, b) ≤ w < b it needs 1874(C + 1)/√w ≤ 10⁻³ as well. (3) `PROOF-NX.md`: the same for n uniform on {1, …, m} (w the
+  number of digits of m³; cubes padded with leading zeros; the transfer lemma loses b^κ₀, κ₀ = 1, absorbed by the
+  existing slack in D) and for sub-intervals of length ≥ m/b: #{n ≤ m : s₃(n) = s} = m(b − 1)ν_m(s)U_w(s)(1 + ϑ),
+  (b − 1)ν_m(s) = R(s)(1 + η), |η| < b^((4−w)/3).
+- **Whose idea.** Mine: that Theorem S₃, stated for every real A with a base threshold free of A, already covers a
+  fixed base when A = log_b w (`C10S3/FIXED-BASE.md`, with its kill criterion; I had reported the opposite on
+  12-08), and that prime bases are what the literature's setting needs. The prover's: the audit and the odd-b
+  lemmas, and one correction to my note (the case w < b). The outside referee's: the route to n ≤ m by padding.
+- **Literature (`L7/2026-12-09-dmr-problem2.md`, one agent, 4 minutes; their preprint read in full).** Drmota,
+  Mauduit, Rivat 2011: Theorem for primes q ≥ q₀(d) (q₀(3) ≤ e^2183 by their Remark 1), constant depending on α;
+  Problem 2 (the number of n ≤ x with s_q(P(n)) = k near the mean) "remains open for d ≥ 3"; nothing later found
+  (52 citing papers; arXiv to 2026-08; nearest: Spiegelhofer 2023, parity of the binary digit sum of cubes). A
+  negative search, not a priority determination.
+- **Readings.** `PROOF-PRIMES.md` (one prover, 17 minutes): mine, line by line, constants recomputed with
+  their direction: no error; outside referee GPT-6.2 Astra, $0.79 (`ADVISOR/2026-12-09-c10f-referee.md`): both
+  claims correct, "no hidden deterioration" in A, two justifications repaired (the reason for (iii); a mis-stated
+  logarithmic derivative, which I had not checked); independent checker (`C10S3/check3/`): **"no error found"** on
+  both claims, with the list of every place where A enters; experiments: the dichotomy lemma on 9.9·10⁶ (r, J)
+  pairs for prime powers up to 343 (threshold sharp), the odd-b envelope in exact rationals, |φ₁| ≤ 0.8270 for
+  every b from 64 to 5000, Lemma U* at odd b, Corollary F's arithmetic at 80 digits for 968 values of A up to
+  10⁶, and the exact law in the fixed bases 7 and 8 (TV 0.129 → 0.048 for w = 9 → 27 at b = 7) and by sampling at
+  b = 127 (0.052, 0.026, 0.0155 at w = 30, 120, 480; 0.857 without the cube-residue factor). `PROOF-NX.md` (one
+  prover, 8 minutes): mine, line by line: no error; independent checker (`C10S3/check4/`): **"no error
+  found"**, two cosmetic points; padded identities exact to 2·10⁻¹³ on 14 intervals; the length condition in exact
+  integers on 10,246 cases (κ₀ = 3 would fail, 4 is needed for sub-intervals); every parameter margin at 60
+  digits (least: 0, as stated, then 0.155); TV on [1, m] decreasing in w at b = 7, 8, 67. No outside referee for
+  this file (its route was the referee's).
+- **Repairs applied by me** (`PROOF-PRIMES.md`, `PROOF-NX.md`; the provers' texts kept as `…-v1.md`): two
+  justifications and five cosmetic points; check scripts re-run, exit 0. No statement changed.
+- **Limits.** P = X³ only; prime powers ≥ e^10812; the central window C ≤ 0.33√(ln w); rests on the chain C10 → S₃ →
+  primes → n ≤ m, every link read only by AI systems. Not formalised; no human has read any of it.
+
+## C10S3.1 Theorem S₃: a local limit theorem for the digit sum of cubes when w ≤ b^A (2026-12-08 05:42–06:29 UTC; ivory; `C10S3/`)
+
+- **Statement proved (in writing, not in Lean).** b = 2ᵏ, k ≥ 15599; A ≥ 1; n uniform on 𝓘_w = {n : b^(w−1) ≤ n³ < b^w};
+  W_low(A, k) ≤ w ≤ b^A with W_low = 2D + (K₁ + 2)⌈c₁k⌉ (A = 1: D = 1874, K₁ = 469, c₁ = 88.4, W_low ≈ 41,636·k).
+  |P(s₃ = s) − (b−1)ν(s)U_w(s)| ≤ ε·(b−1)ν(s)U_w(s) + 2b^(−1.2A−3/2); for |s − w(b−1)/2| ≤ C·b√w, C ≤ 0.33√(ln w),
+  (C+1)D/√w ≤ 10⁻³: ε ≤ 25(C+1)D/√w + 0.43w^(−1/3), and on cube residues the additive error is ≤ 1.48b^(−1/2) of the
+  main term; P = 0 off the cube residues. Corollary: every base b = 2ᵏ with
+  max(2^15599, (3 ln N)^(1/A)) ≤ b ≤ 2^√(3 log₂ N/c₃(A)), N = b^(w/3), c₃(1) = 45855.4.
+- **Whose idea.** Mine: the statement (cubes alone, an interval, the lattice factor (b−1)ν(s)), the remark that the
+  number of digits decouples from the base because the L¹ mass is only summed over arcs (hence w ≤ b^A and bases
+  down to (log N)^ε), the J-models carrying e(J·n³/(b−1)) (`C10S3/SKETCH.md`, kill criterion first). The prover's,
+  and better than my sketch: one global model Σ_J χ_J at every θ with an exact inversion (no windows, no counting
+  lemma), the Dirichlet-kernel bound for the b − 2 unselected model terms, a uniform-in-b local limit theorem for
+  uniform digit sums (Lemma U*), and the honest lower end W_low ≍ A²·log b instead of my constant w₀(A).
+- **Probe before the proof (`C10S3/probe.py`; 2–4×10⁵ sampled n; total-variation distance between the sample and
+  (b−1)ν(s)·Gaussian; no sample off the lattice):**
+
+| b | w | TV to the model | sampling noise (rough) | TV to the model without the cube-residue factor | mean − centre |
+|---|---|---|---|---|---|
+| 64 | 30 | 0.084 | 0.008 | 0.857 | −21 |
+| 64 | 120 | 0.042 | 0.012 | 0.857 | −21 |
+| 64 | 480 | 0.025 | 0.024 | 0.857 | −21 |
+| 128 | 60 | 0.050 | 0.022 | 0.662 | −35 |
+| 128 | 240 | 0.034 | 0.043 | 0.662 | −34 |
+| 32 | 200 | 0.031 | 0.015 | 0.646 | −10 |
+
+  (Cube residues: 9 of 63, 43 of 127, 11 of 31.) **My slip:** the first five long runs hung in my integer
+  cube-root routine (a linear search from a float estimate); stopped by PID, routine replaced by an exact Newton
+  iteration and tested, runs repeated; the table is from the repeat.
+- **The proof (`C10S3/PROOF.md`, one prover, 29 minutes, about 5,400 words; cites C10 and C10S by lemma).**
+- **Readings.** (1) Mine, line by line, every lemma and every number of §7–§9 re-derived: no error in substance;
+  I passed two unsafe roundings. (2) Outside referee, GPT-6.2 Astra, $0.68
+  (`ADVISOR/2026-12-08-c10s3-referee.md`): every item correct; two repairable roundings (ln(1/0.96) rounded up;
+  a bound on w^(−0.3466) used for w^(−0.3465999)); the commentary on the gap to be softened; "Theorem S₃ follows";
+  not known to it in the literature. (3) Independent checker (one agent that read only the three proofs;
+  `C10S3/BRIEF-CHECK.md`; scripts and outputs in `C10S3/check2/`; its hand-back is the report): **"no error
+  found"**. Its experiments: the model and inversion identities exactly at toy size (errors ≤ 3·10⁻¹¹); the
+  envelope by brute force (max ratio 1.000, reached only where the envelope is 1); the arc-mass lemma with random
+  and adversarial position-dependent envelopes (15 cases, at most 2 strings per prefix); the dichotomy
+  exhaustively and by sampling over about 2.3·10⁷ windows (0 violations; raising τ by 10⁻⁶ does fail);
+  |φ₁(j/(b−1))| = 1/b exactly; Lemma U* against exact laws with N from 4 to 400 and b up to 2¹⁵ (max error 0.751
+  of the bound); sampling (TV 0.086 → 0.043 at b = 64); the parameters at eight values of A and four of k
+  (Φ(15598) = −0.401, Φ(15599) = +0.218).
+- **Repairs applied by me at 06:29 UTC** (`PROOF.md`; the prover's text is `PROOF-v1.md`): the two roundings,
+  c₃(1) = 45855.4, the commentary of §10, four clarifications; `check.py` re-run under a time limit, exit 0. No
+  statement changed.
+- **Limits.** Powers of two only; astronomically large bases and lengths (N ≥ 2^(1.4·10⁴·k²)); w ≥ W_low; rests on
+  the inverse theorem of C10 (known in the literature without explicit constants: Green–Tao 2012, Proposition
+  4.3, read today). Does not answer the fixed-base problem. Not formalised; no human has read it.
+- **Harness.** The prover's first run of its check script hung (its own slow cube root); the harness declined its
+  `pkill`. The process (PID 1202619 on ivory, one core at nice 19, writing nothing) was not stopped by the agent or
+  by me; it outlived the 30-minute limit the prover expected and was gone by 06:42 UTC, about 40 minutes after
+  it started, when the agent's session ended. The final `check.py` runs in seconds.
+
+## C10S.1 Theorem S: a local limit theorem for the digit sum of n² and n³ in base 2ᵏ (2026-12-07 05:42–06:18 UTC; ivory; `C10S/`)
+
+- **Statement proved (in writing, not in Lean).** b = 2ᵏ, k ≥ 36369, 4 ∤ k; Σ(n) = sum of the base-b digits of n² and
+  n³, a multiple of b − 1 on A_b. |P(Σ = b(b−1)/2)/((b−1)U_b(b(b−1)/2)) − 1| ≤ 1.2·10⁷/b, U_b the law of the sum of b
+  independent uniform digits; √(6/(πb))(1 − 1/b)(1 − 0.21/b) ≤ (b−1)U_b(centre) ≤ √(6/(πb))(1 + 0.21/b) for every
+  even b ≥ 64. Off-centre: every s ∈ (b−1)ℤ with |s − b(b−1)/2| ≤ C·b^(3/2), C ≤ √(ln b)/5, error
+  3.4·10⁴(C + 1)/√b. Comparison on the window |θ| ≤ 1/(2(b−1)): sup|χ − χ_mod| ≤ 376·b^(−1.987).
+- **Whose idea.** Mine, from the literature sweep's pointer (Drmota–Mauduit–Rivat 2011 list the fixed-base digit
+  sum of degree ≥ 3 as open): the statement on the lattice (b − 1)ℤ, the reduction to the window by periodicity
+  (which makes the arcs at J/(b − 1) negligible instead of main terms), the threshold 0.84/b for non-dyadic arcs,
+  the comparison of the two edge averages (`C10S/SKETCH.md`, kill criterion first). The prover's: one envelope
+  for the true and the model factor, the sharp form of the non-dyadic lemma (every τ ≤ 1/(b + 1)), the explicit
+  local limit theorem for uniform digit sums by the ζ-series of log(sin πz/πz).
+- **Probe before the proof (`C10S/probe.py`; 10⁶ sampled roots of A_b at b ≤ 128, 2×10⁵ at 512; every sampled Σ on
+  the lattice):**
+
+| b | P(Σ = b(b−1)/2) | √(6(b−1)/(πb(b+1))) | ratio | mean of Σ − centre, in units of b − 1 |
+|---|---|---|---|---|
+| 32 | 0.19985 | 0.23678 | 0.844 ± 0.002 | −0.94 |
+| 64 | 0.15648 | 0.17007 | 0.920 ± 0.002 | −0.87 |
+| 128 | 0.11817 | 0.12120 | 0.975 ± 0.003 | −0.64 |
+| 512 | 0.06100 | 0.06096 | 1.001 ± 0.009 | −0.81 |
+
+- **The proof (`C10S/PROOF.md`, one prover, 12 minutes, about 4,500 words; cites the conjecture-10 proof by
+  lemma and standard facts).** C10's k₀, D = 705, K₁, K₂, T = b³ unchanged.
+- **Readings.** (1) Mine, line by line, every inequality re-derived as written: no error; I found two of the
+  textual slips. (2) Outside referee, GPT-6.2 Astra, $0.58 (`ADVISOR/2026-12-07-c10s-referee.md`): every item
+  correct; one repairable ("=" for "≤" in Lemma U (e)) and seven cosmetic points; "Theorem S follows"; no prior
+  growing-base theorem known to it, nor a fixed-base one for cubes. (3) Independent checker (one agent that
+  read only the two proofs; `C10S/BRIEF-CHECK.md`, scripts and outputs in `C10S/check2/`; its hand-back is the
+  report): **"no error found"**. Its experiments: envelope by brute force at b = 64 … 4096 (largest ratio 0.999);
+  the non-dyadic lemma exhaustively for eleven (b, K) and by sampling: the minimum over r of the window maximum is
+  never below 1/(b + 1) and equals it at r = 1/(b + 1), so the lemma is sharp; bounds on D(θ) for b up to 2²⁰;
+  Lemma U and the edge-average bound against exact big-integer distributions (N·max error 0.141–0.156 against
+  0.2001; largest |R − 1|/bound 0.745); the centre value at b = 64, 128, 256; sampling (0.914, 0.974, 0.999); the
+  arithmetic at k = 36369.
+- **Repairs applied by me at 06:18 UTC** (`PROOF.md`; the prover's text is `PROOF-v1.md`): the equality sign and six
+  cosmetic corrections; `check.py` re-run, exit 0. No statement changed.
+- **Limits.** Rests on the conjecture-10 proof. Astronomically large bases. The sum over both powers only (the
+  digit sum of n³ alone and bases other than powers of two are remarks). Does not answer the fixed-base problem.
+  Not formalised; no human has read it.
+
+## C10J.1 Theorem J: exact balance among 2ʲ blocks of the alphabet, an extension of conjecture 10 (2026-12-06 05:45–06:11 UTC; ivory; `C10J/`)
+
+- **Statement proved (in writing, not in Lean).** b = 2ᵏ, 4 ∤ k, m = 2ʲ, 1 ≤ j ≤ k/2328 − log₂(k ln 2 + 2) (equivalently
+  k ≥ k₀(j), k₀(j) ≤ 2400j + 36369). The proportion of n ∈ A_b whose b digits of n² and n³ fall exactly b/m into each
+  of the m blocks of b/m consecutive labels is M_j(b)(1 + ε), M_j(b) = b!/((b/m)!ᵐmᵇ),
+  |ε| ≤ 2(m + 2)(932m + 32)²/b + 220·b^(−m/6−0.4879). Also: the same for every target within C√b of the centre, and
+  sup|χ − χ_mod| ≤ 175·b^(−2m/3+28/2328). j = 1 is conjecture 10.
+- **Whose idea.** Mine: the statement (a ladder of levels with niceness at j = k and the odds model's b!/bᵇ as
+  M_k), and the reading of which lemmas of the conjecture-10 proof carry over (`C10J/SKETCH.md`, kill criterion
+  first). The prover's: ρ_j = 1 − 1/(6m²) uniform in the angles (my worry about that step did not arise), the
+  exact product identity for the edge shift, the constants.
+- **Probe before the proof (`C10J/probe.py`, 10⁶ sampled roots of A_b at b ≤ 128, 2×10⁵ at 512, 4×10⁴ at 2048):**
+
+| b | P(balance)/M₁ | P(balance)/M₂ | Pearson statistic at j = 3: mean (model 7), variance (model ≈ 13.9) |
+|---|---|---|---|
+| 32 | 0.937 ± 0.003 | 0.921 ± 0.013 | 7.51, 17.98 |
+| 64 | 0.970 ± 0.003 | 0.950 ± 0.022 | 7.16, 14.63 |
+| 128 | 1.002 ± 0.004 | 1.025 ± 0.038 | 7.04, 14.11 |
+| 512 | 0.998 ± 0.012 | 0.92 ± 0.23 (16 hits) | 7.01, 14.02 |
+| 2048 | 0.994 ± 0.038 | (too rare to sample) | 7.00, 14.14 |
+
+  The lowest block receives about one digit more than its share at every base (an edge effect); departures
+  shrink with b. Kill criterion (a) not triggered.
+- **The proof (`C10J/PROOF.md`, one prover, 11 minutes, about 3,500 words; cites the conjecture-10 proof by
+  lemma and Robbins' Stirling bounds).** Envelope and L¹ norm grow by m; non-dyadic arcs with ρ_j = 1 − 1/(6m²);
+  threshold T₀ = bᵐ, edge D = 233m + 8; inversion on the m-torus; the binding condition is κ = 776 ln G/ln b ≤ 1/3
+  with G = m(ln b + 2).
+- **Readings.** (1) Mine, line by line, every inequality of the new lemmas, §7, §8 and §9 re-derived: no error
+  found, **but I missed a mis-stated inequality** (below). (2) Outside referee, GPT-6.2 Astra, $0.52
+  (`ADVISOR/2026-12-06-c10j-referee.md`): every item correct, two repairable slips (Lemma 8.1′ states
+  −y − y² ≤ log(1 + y), false at y = −1/2; the meant y − y² ≤ log(1 + y) gives the same bound; and 1.25331 is
+  √(π/2) rounded down), three cosmetic points; "Theorem J follows, no change to its range or constants". (3)
+  Independent checker (one agent that read only the two proofs; `C10J/BRIEF-CHECK.md`, scripts and outputs in
+  `C10J/check2/`): **"no error found"**, three cosmetic points; experiments: envelope and ρ_j by brute force up to
+  m = 4096 (the aligned angles attain the supremum, (1 − sup)·m² ∈ [0.1776, 0.1828] ≥ 1/6), arc mass at b = 8, 16,
+  the edge-shift and off-centre lemmas on 6,000 exact cases each (worst ratio to the bound 0.908), §9's
+  arithmetic for j = 1 … 30, sampling at b = 64, 128 (0.975 ± 0.032, 0.976 ± 0.054). It did not catch the two
+  slips the referee found. Its report file could not be written (the harness declined the write; not worked
+  around); this entry is the record of its verdict.
+- **Repairs applied by me at 06:11 UTC** (`PROOF.md`; the prover's text is `PROOF-v1.md`): the two slips and the
+  cosmetic rewordings; `check.py` re-run, exit 0. No statement changed.
+- **Limits.** Rests on the conjecture-10 proof (its inverse theorem's constants cannot be tested at any
+  reachable size). Bases are astronomically large (k ≥ 36369). Nothing at the level of single labels: the range
+  of j stops at k/2328. Not formalised; no human has read it.
+- **Harness note.** The prover reported one declined shell edit of its own proof file and then made the edit
+  with the editing tool; only its four deliverables changed (checked by file times).
+
+## C6C.0 Conjecture 6, constructive form: no explicit rational family holds 3b/4 in bases 2ᵏ (2026-12-05 05:46–07:01 UTC; ivory; `C6C/`)
+
+- **Question.** His `conj6constructive`: a poly(b) program that outputs, for every b = 2ᵏ (4 ∤ k), a root with at
+  least 3b/4 distinct digits among n² and n³. Equivalent: some fixed polynomial-size explicit family has such a
+  member in every such base. Kill criterion written first (`C6C/SKETCH.md`): pursued only if some family reaches
+  0.75b at every k in {5, 6, 7, 9, 10, 11, 13, 14} and is still ≥ 0.76 at k = 13 and 14.
+- **Method.** One engineer on `C6C/BRIEF-PROBE.md`: `probe.py` with a C digit helper; families A (repdigits
+  P(bᴸ − 1)/m + e, |e| ≤ 2), B (two runs), C (denominator m²), D0–D4 (denominators b + 1, b² + 1, b² ± b + 1,
+  m(b + 1)), E (the engineer's own: repdigits + t, |t| ≤ b), R (20,000 random roots). Every root of each family
+  except C and D at k = 14 (200,000 sampled) and B at k ≥ 9 (pairs from the 60 best repdigits). Sizes up to
+  1.7×10⁷ (E, k = 14). Outputs `out/`, `report.out`, `winners.out`, `conj_*.out`; summary `NOTES.md`.
+
+Best fraction of distinct digits:
+
+| k (b = 2ᵏ) | repdigits ± 2 | two runs | repdigits + a shift up to b | other denominators (best of six) | best of 20,000 random roots |
+|---|---|---|---|---|---|
+| 7 | 0.727 | 0.758 | 0.758 | 0.750 | 0.734 |
+| 9 | 0.684 | 0.705 | 0.717 | 0.691 | 0.689 |
+| 10 | 0.691 | 0.706 | 0.706 | 0.695 | 0.678 |
+| 11 | 0.685 | 0.695 | 0.699 | 0.680 | 0.664 |
+| 13 | 0.684 | 0.691 | 0.697 | 0.681 | 0.647 |
+| 14 | 0.680 | 0.681 | 0.683 | 0.678 (sampled) | 0.643 |
+
+- **Verdict: negative; the kill criterion is met and the line is parked.** From k = 9 on no family reaches 0.75
+  (best 0.717, E at k = 9); at k = 13 and 14 the best is 0.697 and 0.683. On bases not used to form the model
+  (k = 15, 17, 18) the best repdigit is 0.675, 0.673, 0.673.
+- **Why.** The winners share one feature: a square with no repeated digit (both windows distinct and disjoint,
+  0.4b; 496 of the 2,590 repdigit roots at k = 14). Their cube windows are random-like: 0.90–0.91·L distinct inside
+  each (random: 0.906), pairwise intersections ≈ L²/b, no member with pairwise disjoint cube windows at any k. That
+  gives 0.4 + 0.6(1 − e^(−0.6)) = 0.671 plus O(√b) from selection. P/m, P² mod m and P³ mod m of the winners show
+  no pattern.
+- **The arithmetic of 3/4 (mine).** With a fraction x of the output digits distinct by design and the rest
+  random, coverage is 1 − (1 − x)e^(−(1 − x)): 3/4 needs x ≥ 0.643 against the 0.4 that the digits of n control.
+  The constructive form at θ = 3/4 therefore sits behind the same wall as the search (BX): control of the cube's
+  middle.
+- **Checks.** The engineer's: coverage and windows against a plain digit loop on 200 roots per base, the root
+  filter on 50 per base, 0 mismatches; witnesses n = 20 (b = 8, 6 digits) and n = 2,047,783,347 (b = 32, 24
+  digits). **Mine (`C6C/verify_director.py`, plain big integers):** both witnesses; the k = 14 repdigit winner
+  (P = 200, e = −1) has 11,143 distinct digits; family A at k = 13 recomputed whole: 100 roots, best 5,607
+  (0.684). All equal to the probe's.
+- **Not verified:** families other than these; the O(√b) term is empirical. Incidents the engineer reported: four
+  processes for about 5 s (the limit was three); two runs killed by the harness's 30-minute limit and re-run.
+
+## C12.1 Conjecture 12: no nice two-run root in any base ≤ 100,000 (2026-12-04 06:11–07:08 UTC; ivory and the Apple M4; `C12/`)
+
+- **Result (a computation, not a proof for every base).** In every base b ≤ 100,000 the only nice root made of u
+  copies of a followed by v copies of c is 69 in base 10. Known before: bases ≤ 256, and 512.
+- **How.** One engineer on `C12/BRIEF-FAST.md`: `halfblock.c` computes J(c) and K(a) of C12.0's reduction by
+  exact integer recurrences (no big integers), lists every (a, c, u) with u ≤ K(a), v = L − u ≤ J(c) that passes
+  the digit-sum congruence, and `exact.py` checks those with big integers. Run: `run.sh`, 100 chunks, 20 min 52 s
+  on the M4 with 8 threads (9,970 CPU-seconds); outputs `chunks/`, `all_cands.txt`, `NOTES.md`.
+- **Counts.** 30,157 candidates reach the exact check (30,013 at bases ≤ 400, 144 above, the last at b = 99,532);
+  only (b, a, c, u, v) = (10, 6, 9, 1, 1) is nice.
+
+| b | max J/L | max K/L | max (max J + max K)/L | max of max J/√(b ln b) |
+|---|---|---|---|---|
+| 10–99 | 0.950 | 0.950 | 1.900 | 0.90 |
+| 100–999 | 0.967 | 0.970 | 1.913 | 1.45 |
+| 1,000–9,999 | 0.719 | 0.657 | 1.294 | 4.11 |
+| 10,000–100,000 | 0.625 | 0.628 | 1.253 | 11.65 |
+
+- **My sketch was wrong in its plan** (the engineer's finding, confirmed by me): J(c) < L/2 fails. Digits whose
+  cube is nearly a simple fraction of m = b − 1 are slow: c³ ≡ −8 (c = b − 3 in 439 of the 6,400 bases between
+  1,000 and 9,000, all with b ≡ 1 mod 4: J = (b − 1)/8 − 2 or − 2.5, my own count), c³ ≡ ±9, 2c³ ≡ −27. Bases in
+  which some pair a ≠ c passes both ends: 105 of 1,600 (1,000–2,999), 251 of 5,600, 507 of 16,000, 1,388 of 56,001
+  (30,000–100,000). The median of max J/√(b ln b) stays near 0.9.
+- **Checks.** The engineer's: all 64,320 J(c) at bases ≤ 400 equal the big-integer probe's; the probe's 456
+  survivors are inside the candidate lists in every base ≤ 400; forced digits confirmed on 279 real words; J and K
+  against big-integer versions at 8 large bases. **Mine, with my own code (`verify_director.py`, outputs
+  `verify_p1.out`, `verify_p2*.out`):** every one of the 30,157 candidates re-checked for niceness (only 69); max
+  J, max K, their positions and the candidate list recomputed from the definitions at 27 bases between 454 and
+  99,532 (5 chosen for having candidates, 22 random), all equal to the run's.
+- **Not verified:** at the other bases above 400 the enumeration has one implementation (validated as above). The
+  engineer wrote two scratch files outside `C12/` by mistake and deleted them.
+- **Conclusion.** The kill criterion of the sketch is met for the proof (the extreme digits are not
+  small-denominator fractions of m, and pairs of them pass both ends): **no proof for every base is attempted.**
+  What stands: the reduction, and the conjecture in every base ≤ 100,000. Reaching 10⁶ would cost about 110 hours
+  of the M4 (cost ∝ B^2.5) and is not planned.
+
+## C12.0 Conjecture 12 (two-run roots): a reduction to the two ends, and a probe (2026-12-04 05:58–06:11 UTC; ivory; `C12/`)
+
+- **Statement.** Dan Stoyell's conjecture 12: a root whose base-b digits are u copies of a followed by v copies of c
+  is nice only for 69 in base 10. Before today: repdigits excluded in every base (his proof), two-run roots brute
+  forced in bases ≤ 256 and 512 (D. Zelenskii).
+- **Reduction (mine, proved in `C12/SKETCH.md`).** The low v digits of n² and n³ depend on (c, v) only; the first
+  u − 3 digits of n² and u − 4 of n³ are those of (a/m)² and (a/m)³, m = b − 1. With J(c) and K(a) the longest
+  runs whose own digits are distinct, a nice root needs J(c) + K(a) ≥ L = ⌈b/5⌉. Each is a property of one digit.
+  His page expects "short runs are the real work"; the reduction says there is no short-run problem, because a
+  short run leaves the other one long.
+- **Probe (`C12/probe.py`, exact big integers; kill criterion in its header, written before the first run).**
+  Filters that never lose a nice root: digit-sum congruence, low end, high end forced on the interval of n,
+  disjointness of the two; survivors fully checked. Commands: `python3 -I probe.py $(seq 10 400)` and
+  `… 500 512 600 640 700 800 900 1000 1024`; outputs `probe_10_400.out`, `probe_big.out`.
+
+| bases | bases with a possible length | words surviving the four filters | nice |
+|---|---|---|---|
+| 10–49 | 32 | 333 | 69 (base 10) |
+| 50–99 | 40 | 102 | none |
+| 100–149 | 40 | 18 (last base with any: 148) | none |
+| 150–400 | 201 | 0 | none |
+| 500, 512, 600, 640, 700, 800, 900 | 7 | 0 | none |
+
+- max over c of J(c): 17 of L = 20 at base 100, 34 of 50 at 250, 50 of 100 at 500, 54 of 160 at 800: the size of
+  the largest of b first-collision times of random sequences, √(b ln b/2)·(1.1–1.3).
+- **Conclusion.** The kill criterion asked for a bounded number of surviving families; there are none from base
+  150 on, so the line is opened. What a proof for every base needs is two one-digit lemmas (J(c) < L/2 and
+  K(a) ≤ L/2 for b ≥ B₀) and a computation below B₀; my rough count puts an explicit B₀ at 10⁶–10⁸. A rigorous fast
+  version without big integers went to base 10⁵ the same morning (C12.1, which also corrects the plan: the two
+  lemmas are false). Not a proof of the conjecture.
+
+## C10.1 Conjecture 10: a written proof, c = 0.79 (2026-12-03 05:45–07:15 UTC; ivory; `C10/`)
+
+- **Statement proved (in writing, not in Lean).** For every b = 2ᵏ with k ≥ 36369 and 4 ∤ k, at least 0.79·|A_b|/√b
+  of the roots n ∈ A_b have exactly b/2 of the b digits of n² and n³ below b/2; in fact the probability is
+  √(2/(πb))·(1 + o(1)). This is Dan Stoyell's `conj10` (his `Statements.lean` at `7eb2feab`) with c = 0.79 and
+  B = 2^36369; any c < √(2/π) works with a larger B. B is effective and astronomically large.
+- **Whose idea.** Mine: the setting, the exact Fourier product formula for digit-product functions, the remark that
+  their L¹ norm is X^o(1) in a growing base, and the obstacle (the leading digits). **The route past the obstacle
+  is the outside advisor's** (GPT-6.2 Astra, `ADVISOR/2026-12-03-c10-llt.md`): stratify frequencies by the size of
+  the exponential sum; an inverse theorem for Weyl sums puts the large ones on arcs around rationals; the Fourier
+  weight on those arcs depends only on a prefix and a suffix of the frequency's digits. The exact-coin lemma of
+  C10.0 and my recursion over scales are not used.
+- **The proof (`C10/PROOF.md`, one prover, 31 minutes, about 5,500 words; only Wallis' product is cited).**
+  The inverse theorem for cubic sums is proved in the text with explicit constants (van der Corput twice and a
+  Vinogradov-type lemma, no divisor bound): a sum of size δM forces Q ≤ 2²⁴⁰δ⁻⁷⁸ with ‖Qγ_j‖ ≤ 2⁷¹¹δ⁻²³²M⁻ʲ. The
+  congruence defining A_b is handled by passing to one residue class modulo b − 1, which is where non-dyadic
+  rationals appear. On arcs of sums above b⁻³, all but 705 digit positions at each end of each power behave as
+  independent fair bits: near a dyadic rational every middle factor is within 2πb⁻⁴ of the digit mean, near a
+  non-dyadic one a factor in every 239 has modulus at most 0.96. The characteristic functions of S and of the model
+  differ by O((log b)²⁸·b⁻²) for every θ; Fourier inversion and Wallis give the bound.
+- **Checks.** (1) The prover's `check.py` (DFT formula, envelope, ρ, Lemma 4.1 at random, the degree-2 inverse
+  theorem at M = 20000, arc mass by brute force, the transfer inequalities, the conditions for B, sampling at
+  b = 32…512), re-run by me before and after the repairs, exit 0. (2) My line-by-line reading: every inequality of
+  §§3–8 re-derived, no error. (3) Outside referee, GPT-6.2 Astra ($0.38; the proposer of the route, so independent
+  of the write-up only): every lemma "correct"; three repairable points (integer lengths; a false monotonicity
+  claim in the section on B, with a direct argument in its place; a wrong remark on an error's order); "the theorem
+  follows with the stated threshold". (4) An independent checker that read only the proof
+  (`C10/BRIEF-CHECK.md`, scripts and outputs in `C10/check2/`): every item re-derived, the same two slips found,
+  "no error found"; experiments: Lemma 4.1 on 291,083 instances (worst ratio 0.125), the degree-2 inverse theorem
+  with the proof's intermediate constants (worst ratio 10⁻⁴), arc mass on 704 brute-force cases (worst ratio
+  0.0625), the model's characteristic function against sampling at b = 64…512 (within noise; a deviation at
+  b = 32, outside what the proof covers), the transfer on 72 frequencies in exact rationals; the threshold
+  k = 36369 recomputed independently. Its written report was declined by the harness as a file and came back as
+  text; its findings are here and its scripts are in `check2/`. (5) The three repairs applied by me; the first
+  version is `PROOF-v1.md`; I recomputed the threshold's margin with 50 digits (k ln 2 − 2328 ln G_b = 1.0536 at
+  36369, −0.2046 at 36367). A second outside referee from another lab (Gemini 4 Carbon) returned nothing ($0.86).
+- **What it is not.** Not formalised; not read by a human; the constants of the inverse theorem cannot be tested at
+  any reachable size (only their pieces); nothing is proved below k = 36369; the literature has not been searched
+  beyond the referee's "not known to me".
+- **Conclusion.** Conjecture 10 is proved in writing with three readings and no error found. Kill criterion not
+  met. Spend: two agents; $1.48 on the key for this conjecture ($0.24 + $0.38 useful, $0.86 wasted).
+
+## C10.0 Conjecture 10 opened: the local probability is the Gaussian one; an exact lemma for the lower digits (2026-12-03 05:45–06:05 UTC; ivory; `C10/`)
+
+- **Question.** Dan Stoyell's `conj10`: for b = 2ᵏ, at least c·|A_b|/√b roots have exactly b/2 of the digits of n²
+  and n³ below b/2. A local limit lower bound; his note says it needs a local limit theorem for cube digits.
+- **Probe** (`python3 -I coins.py`, output `coins.out`; roots of A_b sampled uniformly, 200,000 at b ≤ 128 and
+  40,000 at b = 512, seed 7): P(S = b/2)·√(πb/2) = 0.939, 0.949, 0.995, 0.997 at b = 32, 64, 128, 512; variance of
+  S over b/4 = 0.986, 1.005, 0.988, 0.993; mean of S minus b/2 = +1.04, +0.94, +0.58, +0.81. (b = 8 is degenerate:
+  0.499 against 0.282.) So the conjecture holds numerically with c → √(2/π) = 0.798.
+- **Exact lemma** (same script, exhaustive over all odd n < bᵐ at (b, m) = (8, 2…4), (16, 2…3), (32, 2…3),
+  (64, 2): every pattern of the 2(m − 1) bits occurs equally often): for odd n the top bits of digits 1…m−1 of n²
+  and of n³ are independent fair bits, exactly; from the digit recursion of the conjecture-6 proof.
+- **Obstacle and lead.** My Weyl-sum treatment controls every position except a band of leading digits of each
+  power; a recursion over scales did not close. The outside advisor (GPT-6.2 Astra, $0.24,
+  `ADVISOR/2026-12-03-c10-llt.md`) proposed stratifying frequencies by the size of the exponential sum and using
+  an inverse theorem for Weyl sums; I checked its steps and found no hole. A prover is writing it out
+  (`BRIEF-PROVER.md`). Kill criterion: `SKETCH.md`, last section.
+- **Conclusion so far:** nothing proved; a numerical confirmation, one exact lemma, one lead.
+
+## C6.1 Conjecture 6, existence form: a written proof, θ = 0.635 (2026-12-02 14:40–16:10 UTC; ivory; `C6/`)
+
+- **Statement proved (in writing, not in Lean).** There is B such that every base b ≥ B with b mod 5 ≠ 1 has a
+  natural number n with ℓ_b(n²) + ℓ_b(n³) = b whose digits of n² and n³ together take at least 0.635·b distinct
+  values (a random root: (1 − 1/e)b = 0.6321b). This implies Dan Stoyell's `conj6` (his `Statements.lean` at
+  `7eb2feab`), without the condition b mod 4 ≠ 3. B is effective and astronomically large (about 2^16000, from a
+  crude divisor bound; an estimate). His constructive form (`conj6constructive`: 3b/4 in polynomial time for
+  b = 2ᵏ) is not addressed.
+- **The idea (mine, `C6/SKETCH.md`).** Write n = x·bˢ + a. Digit k of n² and of n³ depends on digit k of n through
+  (c₂ + 2a₀d) and (c₃ + 3a₀²d) mod b, so with a₀ = b − 1 the low s ≈ b/10 digits of n can be chosen one at a time
+  to make the low s digits of n² and n³ 2s ≈ b/5 distinct values (at least b − 10k − 5 choices at step k). For
+  such an a that also avoids finitely many resonances, the other 0.8b digits are jointly equidistributed, in
+  every set of at most four positions, as x runs over the b^(0.1b) values with n ∈ I_b; order-4 Bonferroni then
+  gives an average of 0.6378b distinct values.
+- **The proof (`C6/PROOF.md`, one prover, 42 minutes, about 6,500 words; nothing cited).** Weyl differencing
+  for degree 2 and 3 with exact rational leading coefficients; digit events as boxes with Fejér smoothing; a
+  ladder of window scales so that close positions are grouped; resonances excluded as gcd(A + aB, b^∞) ≤ b^λ
+  over an a-independent list, counted against the greedy tree (no free prefix needed); three cases by the
+  denominators of the cubic, quadratic and linear coefficients. s = 0.0995b, δ = 10⁻³, about 0.0015b positions
+  discarded.
+- **Checks.** (1) Probe before the proof (`probe.py`, `probe.out`): mean distinct 0.638b–0.649b at bases 20–64 with
+  s = ⌊L/2⌋ and 0.659b–0.663b with s = L − 2, on the formula; random roots 0.633b–0.635b. (2) The prover's
+  `check.py`, 12 checks, re-run by me, exit 0 (the greedy count is attained with slack 0 for every b in 7…130).
+  (3) My own line-by-line reading: no error. (4) Outside referee, GPT-6.2 Astra ($0.43,
+  `ADVISOR/2026-12-02-c6-referee.md`): every lemma "correct", seven cosmetic points (applied; first version
+  `PROOF-v1.md`), "the theorem follows", not known to it in the literature. (5) An independent checker that
+  read only the proof (`C6/BRIEF-CHECK.md`, scripts and outputs in `C6/check2/`): every item re-derived, "no
+  error found"; experiments at toy scale that could have falsified a step: 28,658 exact exponential sums at
+  bases 6, 7, 10, 12, 15, 30 (every large one at a discarded position or where the toy range is too short);
+  98,154 sums over all low parts looking for a resonance the conditions miss (none); joint digit frequencies of
+  pairs and triples (biases only at edge positions; one unexplained excess, z ≈ 6, in 2 of 76 interior triples at
+  base 12, at a toy range); the violator count of the genericity lemma by brute force (always below the bound);
+  the mean on the good set against the order-4 bound at bases 20–100 (at or above it, within 0.003b at bases 20
+  and 23). Its written report exists only in the session's transcript: the harness declined the file write to the
+  subagent and I did not write it in its place.
+- **What it is not.** Not formalised; not read by a human; the literature has not been searched beyond the
+  referee's "not known to me"; nothing at the real parameters can be tested by machine.
+- **Conclusion.** The existence form of conjecture 6 is proved in writing with three independent readings and no
+  error found. Kill criterion not met (only Weyl-type bounds were needed; the referee found nothing to repair).
+  Spend: two agents, $0.43 on the key.
+
+## LEAN7.1 Conjecture 7 proved in Lean 4: `Conj7.conj7_holds : Niceness.conj7`, his statement imported unchanged (2026-12-02 03:46–05:50 UTC; eventeo; `LEAN7/pkg/`, `LEAN7/CHECK.md`)
+
+- **What is proved.** Dan Stoyell's `Niceness.conj7` as defined in `conjectures/lean/NicenessConjectures/Statements.lean`
+  at commit `7eb2feab5b3d1cc61ca5d67cc75c25ead954cc6c` (a pinned Lake git dependency; Lean v4.36.0, Mathlib
+  v4.36.0), with witnesses c₀ = 100 and C = 1024. For b ≤ 100 the arc covers the circle and the claim is trivial;
+  for b ≥ 101 the proof bounds ‖F‖ by (15/16)^(min(far pairs, ⌊(b−2)/32⌋)).
+- **How it differs from the written proof** (`C7/PROOF.md`, constants (2, 87)): large c₀, so no small bases
+  and no main-lobe analysis (the geometric sum is at most b/8 at distance 4/b); the pair factor 7/8 from
+  |1 + z|/2 ≤ 3/4 + Re z/4, without Cauchy–Schwarz; finite sums over embeddings `Fin b ↪ Fin b` peeled coordinate
+  by coordinate instead of conditional expectations; the bridge from his `splits` to embeddings with nonzero
+  leading digits is 286 lines.
+- **One formaliser, one run** (56 minutes; 1,518 lines in six files). **Checks:** (1) my clean rebuild from the
+  mirrored sources in a fresh directory: `Build completed successfully (18273 jobs)`, `Conj7.conj7_holds :
+  Niceness.conj7`, axioms `[propext, Classical.choice, Quot.sound]`; dependency at the pinned commit, clean, its
+  three imported files with the sha256 of my clone; no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`,
+  `implemented_by`, `extern`, `opaque`, macro or notation. (2) An independent agent (`LEAN7/CHECK.md`): its own
+  build; byte comparison of the whole `conjectures/lean` tree with its own fresh clone; `#print` of his
+  definitions from Lean; `#print axioms` on 17 lemmas; the kernel replayer `leanchecker` on every module of
+  Conj7 and of his package (exit 0); a reading of `Main.lean` for vacuity (none: the constants are fixed and the
+  bound is real above base 100). Not completed: `leanchecker --fresh`, which also replays Mathlib (50-minute
+  timeout).
+- **Status of the conjecture:** closed in its author's own terms (his README: settling conjecture N means
+  proving `conjN` or its negation). The first of the twelve.
+
+## C8.1 Base 30 of the (n, n²) level counts against predictions frozen beforehand: the edge model holds for 5 million events to 0.2 %; the last step sits 2σ low on 866 exact hits (2026-12-01 05:54–22:02 UTC; the M4; `C8/runs/`, `C8/model/compare_b30.py`)
+
+- **Complete:** 33,288,397,862,502 candidates, equal to the exact count; 60 ranges tile the base, every chunk
+  present, no error line; logs equal file by file to the M4's; all 51,686 level-0 and level-1 roots re-verified
+  with Python integers (`runs/roots_b30.txt`); **Q₀(30) = 866, the published count.** The M4 directory is removed.
+  The run took 15.9 h (estimate 12.7 h).
+- **Counts against the prediction frozen at 06:46 UTC** (`model/pred_v3_b30.txt`, sha256 `e94636e0…264da7`, checked
+  before the logs were opened):
+
+| level j | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | all |
+|---|---|---|---|---|---|---|---|---|---|
+| counted Q_j(30) | 866 | 50,820 | 512,228 | 1,626,807 | 1,897,900 | 823,089 | 118,028 | 3,797 | 5,033,535 |
+| frozen model (3 leading digits) | 926.9 | 50,666.5 | 513,542 | 1,628,876 | 1,899,745 | 826,206 | 118,696 | 3,754.9 | 5,042,414 |
+| counted ÷ model | 0.934 | 1.003 | 0.997 | 0.999 | 0.999 | 0.996 | 0.994 | 1.011 | 0.9982 |
+| z | −2.0 | +0.7 | −1.8 | −1.6 | −1.3 | −3.4 | −1.9 | +0.7 | −3.9 |
+| counted ÷ fair labels | 0.696 | 0.778 | 0.805 | 0.836 | 0.867 | 0.896 | 0.925 | 0.972 | 0.855 |
+
+  The other frozen versions: one leading digit 0.9910 of the total, two 0.9919. The tilt seen at base 26 (low
+  levels under, high levels over) did not appear.
+- **The step ratios, as a fraction of the fair-label value** R_j = 4j²/((m−2j+1)(m−2j+2)):
+
+| step | Q₀/Q₁ | Q₁/Q₂ | Q₂/Q₃ | Q₃/Q₄ | Q₄/Q₅ | Q₅/Q₆ | Q₆/Q₇ |
+|---|---|---|---|---|---|---|---|
+| counted | **0.895 ± 0.031** | 0.967 ± 0.005 | 0.962 ± 0.002 | 0.964 ± 0.001 | 0.968 ± 0.001 | 0.969 ± 0.003 | 0.952 ± 0.016 |
+| frozen model | 0.960 | 0.962 | 0.963 | 0.965 | 0.966 | 0.967 | 0.968 |
+
+- **Reading by the rules written before the count.** His window ½ ≤ R ≤ 2: holds at 24, 26 and 30 (0.97, 0.972,
+  0.895). My morning rule against R = 1: base 30 is below 0.90, "a penalty"; that rule ignored edge effects,
+  which the frozen model puts at 0.960. The edge rule (band 0.892–1.028): **inside, by 0.003**; R is 2.1 σ under
+  the model. The whole gap is the exact-hit count: 866 against 926.9 (2.0 σ), Q₁ being right to 0.3 %.
+  Dan's own models put base 30 at 925–950 and noted the same −2.2 σ; pooled over all his bases (1,930 exact hits)
+  the exact count is 0.99 of the model. Over the even bases 18–30 alone: 1,036 against 1,096.7, 0.945 (−1.8 σ).
+  **So: no penalty for completing the last pair is supported; one of about 6 % cannot be excluded from these
+  data; one anywhere near the fourfold allowance of his conjecture 1 is excluded.**
+- **After the count, labelled as such:** a fourth exact low digit (`model/edge_model3.py`) moves every level by
+  −0.2 to −0.3 %; applied to the frozen model it gives a total of 5,033,319 against 5,033,535 counted (z = +0.1)
+  and every level from 1 to 7 within 1.3 σ; the exact hits stay at 0.937 (−1.9 σ). The fourth digit does not
+  explain them.
+- **What it is worth.** For (n, n²) the random-label picture with exact edges (three or four low digits and three
+  leading digits of both numbers) predicts five million near-miss events of every level to a tenth of a percent,
+  blind. Every step of the level ladder with statistical power is at the model's rate. The only step that
+  matters for his conjecture 1, the last, has 866 events at this base and is 2 σ low. More exact hits would
+  need base 32 (3.4 × 10¹⁴ candidates: a card job of about a day, not proposed today).
+
+## C7.1 Conjecture 7 proved: pandigital digit words have no Fourier bias beyond the digit sum, with explicit constants; its stated corollary corrected (2026-12-01 05:47–06:50 UTC; one agent, one outside referee, my own reading; `C7/PROOF.md`)
+
+- **Theorem (as proved).** For every base b ≥ 3, every split s + c = b, every real θ = (θ₁, θ₂) and every δ > 0:
+  if the normalised sum F(θ) over all pandigital pairs (X, Y) of e(θ₁X + θ₂Y) has |F(θ)| ≥ e^(−δb), then all but
+  87·δ·b of the b phases θ₁bᵖ, θ₂b^q lie in one closed arc of length 2/b. With arcs of length 1/b the same holds
+  for b ≥ 4 (and fails at b = 3 by a two-element example). This is the conjecture as stated, with (c₀, C) = (2, 87).
+- **How the author's sketch was completed.** (1) Condition on the position of the digit 0: what remains is an
+  unconstrained bijection onto {1, …, b−1}, so the two leading positions cause no trouble. (2) The swap identity
+  is exact. (3) Reveal only about (b−1)/12 pairs: the unused digits then stay dense, and for a dense subset of an
+  interval the sum Σ e(xΔ) is bounded by the Dirichlet kernel plus the number of missing digits, uniformly in Δ.
+  For a sparse set of unused digits the step is false (all even digits at Δ = ½), which is where the sketch had
+  its hole. (4) A maximal matching of pairs with phases at least 1/b apart has at least K/2 pairs.
+- **Checks.** `C7/check.py` (standard library; every lemma and every quoted constant asserted; 494 exact
+  values of |F| at b ≤ 10; base 4 exhaustively over 175,674 cases): exit 0 for the agent and in my re-run
+  (`check_rerun.txt`). I read Lemmas 1–6, Theorem 1, the corollary, the base-4 proposition and the final theorem
+  line by line and recomputed the constant (largest value 86.87, at b = 5; limit 71.4). An outside referee
+  (`ADVISOR/2026-12-01-c7-referee.md`) found no error in the lemmas or the theorem of the first version; its
+  repairable points (constants rounded the wrong way, small bases, the residue section) are done in version 2,
+  whose new parts I checked myself. Not done: a reading by a human mathematician.
+- **The stated corollary is not right as worded.** "(X mod M, Y mod M) is equidistributed for every M coprime to
+  b up to e^(c₁b)" fails outright when X has few digits (M larger than X's range), which its author does not
+  mean; for the intended splits (both parts a fixed fraction of b) the theorem gives: every non-trivial
+  character at most b^(−c) for M up to e^(c₁b); total variation tending to 0 only for ln M up to about
+  √(b ln b); error e^(−Ω(b)) for M ≤ b^A. Moduli b^j − 1 are why: only about s/j positions have a far phase.
+  Exponentially small error at exponential M is neither proved nor refuted.
+- **What it is worth.** A proved structural fact about the target set (the first of the twelve to be proved),
+  and a corrected statement of what it implies. It does not bear on the search, and by Dan's own H4 result no
+  statement about the target set alone can prove existence.
+
+## C8.0 The (n, n²) level counts: base 26 counted, and three predictions for base 30 frozen before its count exists (2026-12-01 05:47–06:46 UTC; ivory, the M4; `C8/`)
+
+- **What is counted** (conjecture 8): for even b = 2m, roots n with ℓ(n) + ℓ(n²) = b and the digit-sum
+  condition, whose digits of n and n² put exactly two digits in each label pair (0,1), (2,3), …; level j = number
+  of pairs holding the even label twice. Q₀ = every digit once.
+- **Counter** (`C8/src/`, written by an agent that was barred from the other author's code; details and
+  the overflow argument in `C8/README.md`): reproduces the published (Q₀, Q₁) at bases 12, 14, 18, 20, 24
+  and the published 7,617,937,806 candidates at base 24; equals a Python reference on 27 windows per build.
+- **Base 26, complete** (68,478,897,012 candidates; all 3,742 level-0/1 roots re-verified):
+
+| level j | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| counted Q_j(26) | 91 | 3,651 | 25,944 | 53,086 | 35,740 | 7,370 | 350 |
+| fair labels (all digits uniform) | 112.2 | 4,374.0 | 30,070.9 | 60,141.8 | 39,468.0 | 7,893.6 | 328.9 |
+| edge model, 1 leading digit | 93.8 | 3,745.5 | 26,373.9 | 54,022.5 | 36,303.7 | 7,433.4 | 317.0 |
+| edge model, 3 leading digits | 92.4 | 3,682.8 | 25,889.7 | 52,951.4 | 35,535.9 | 7,267.3 | 309.6 |
+| counted ÷ 3-digit model | 0.985 | 0.991 | 1.002 | 1.003 | 1.006 | 1.014 | 1.131 |
+
+  His ratio R = m(m−1)Q₀/(4Q₁) = **0.972** at base 26 (window ½–2; my band 0.79–1.21): at the fair rate.
+- **Edge model** (`C8/model/edge_model.py`, `edge_model2.py`; mine, written while the base-30 count ran):
+  true joint law of the low three digits of n and n², true joint law of the leading k digits of both, the rest
+  uniform, times b − 1 for the digit-sum class. Fair labels overshoot the base-26 total by 12 %; one leading
+  digit by 1.6 % (5.7 σ); two by −0.13 %; three by −0.40 % (1.4 σ). The leading digits of n² are polynomial
+  expressions in the leading digits of n, so each further digit moves the total a little.
+- **Frozen for base 30 at 06:46 UTC** (count due about 19:00 UTC; nobody has looked at its level counts):
+
+| file | sha256 | Q₀ | Q₁ | total | R |
+|---|---|---|---|---|---|
+| `pred_v1_b30.txt` (1 leading digit) | `62ef8083…a0bf40` | 931.1 | 50,959 | 5,079,500 | 0.9593 |
+| `pred_v2_b30.txt` (2) | `5b23fa20…b27ab9` | 931.4 | 50,959 | 5,074,496 | 0.9596 |
+| `pred_v3_b30.txt` (3, **primary**) | `e94636e0…264da7` | 926.9 | 50,667 | 5,042,414 | 0.9604 |
+
+  **Reading rules added before the count** (the morning's rule against R = 1 stands beside them): "no arithmetic
+  penalty for the last two labels beyond edge effects" if |R − 0.960| ≤ 2σ with σ = 0.034 (0.892–1.028); the
+  per-level ratios counted ÷ model are reported with the base-26 tilt (low levels slightly under, high levels
+  over) as the expectation, no threshold. Known already: the published Q₀(30) = 866 is 6.6 % under the model's
+  926.9 (2.0 σ).
+
+## CUBE.1 Pandigital cubes at bases 27, 28, 30: 2,349 against 2,338 expected (1.005); exact events of cubes follow the odds model; CUBE closed (2026-11-30 12:49–20:35 UTC; ivory and the M4; `CUBE/runs/`, `CUBE/src/compare.py`)
+
+- **Complete:** every candidate of each base counted once (candidate totals equal N(b) exactly; the 60 M4 ranges
+  tile base 30's range with every chunk present; no error line; 70 million exact rechecks, none disagreeing with
+  the carried digits). All 5,508 listed numbers (hits and one-repeat near misses, bases 26–30) re-verified with
+  Python integers (`CUBE/src/verify_hits.py`); lists in `CUBE/runs/hits_b*.txt` (n, kind: 0 hit, 1 repeats 0,
+  2 repeats b − 1).
+
+| base | candidates | exact hits | expected E₃ | ratio (z) | one-repeat near misses | expected (class model) | ratio (z) |
+|---|---|---|---|---|---|---|---|
+| 26 (the check; his count 369) | 242,819,386,475 | 369 | 384.32 | 0.960 (−0.78) | 382 | 385.6 | 0.991 (−0.18) |
+| 27 | 195,528,140,641 | 97 | 112.03 | 0.866 (−1.42) | 125 | 116.6 | 1.072 (+0.78) |
+| 28 | 7,181,322,244,728 | 1,743 | 1,728.83 | 1.008 (+0.34) | 1,792 | 1,733.3 | 1.034 (+1.41) |
+| 30 | 13,808,714,635,451 | 509 | 497.29 | 1.024 (+0.52) | 491 | 498.9 | 0.984 (−0.36) |
+| **27 + 28 + 30** | 2.12 × 10¹³ | **2,349** | **2,338.16** | **1.005 (+0.22)** | 2,408 | 2,348.8 | 1.025 (+1.22) |
+| 26–30 | | 2,718 | 2,722.48 | 0.998 (−0.09) | 2,790 | 2,734.3 | 1.020 (+1.06) |
+
+- **By the rules fixed at 12:52 UTC: on the model** (the band was 2,241–2,435; a deficit would have been below
+  2,193). His conjecture 9 (2,105–2,571) holds. 95 % interval for the ratio of exact hits to the model:
+  0.96–1.05. Hits and near misses together, bases 26–30: 5,508 against 5,456.8 (1.009, +0.69σ).
+- **The one-repeat expectation was computed after the count** (the README promised no threshold for it): the
+  same model made exact for the class (true distribution of the low three digits of a cube, other digits uniform
+  with a nonzero leading digit). It explains the split the crude count gets wrong: "two of b − 1, no 0" outnumbers
+  "two 0s, no b − 1" (1,303 against 1,105 at 27 + 28 + 30; model 1,274.8 and 1,074.0), because zeros are scarce
+  among a cube's low digits.
+- **What it settles.** The 27 % shortfall he saw at bases 10–24 (76 against 104.8) does not continue: with
+  enough events the exact count sits on the model. For the odds: the step "every digit exactly once has the
+  random-digit probability" is now tested on exact events that involve every digit of a cube, to ±4 %; with
+  REP.2 (near misses of n²‖n³ within 1–3 %) no correction to the published odds is supported. Not tested, and
+  not testable by counting: exact events of the joint word n²‖n³.
+- **A number for his conjecture 1** (complete a one-swap near miss at the fair rate), in the cube setting: hits
+  per one-repeat near miss are 2,349/2,408 = 0.975 against the model's 0.995: the last repeat is repaired at the
+  fair rate, with no arithmetic penalty visible at the 3 % level.
+- **Cost:** 7.6 h of ivory's four cores and 4.2 h of six M4 cores; nothing rented. The M4 directory is removed.
+
+## CUBE.0 Pandigital cubes at bases 27, 28, 30: an exact-event test of the odds model, rules fixed before the count (2026-11-30 12:39–13:00 UTC; ivory and the M4; `CUBE/README.md`)
+
+- **Question.** Does "every digit exactly once" happen as often as the random-digit model says, for an event
+  that involves every digit of a cube? Taken from conjecture 9 of Dan Stoyell's list
+  (`../2026-11-external/dan-1130-REVIEW.md`); his counts at bases 10–24 are 27 % low (76 against 104.8), base 26
+  is 369 against 384.3; bases 27, 28, 30 were open.
+- **Expectation,** recomputed independently (`CUBE/src/bounds.py`), equal to his: E₃ = 112.03 + 1,728.83 +
+  497.29 = 2,338.15 over 2.1 × 10¹³ candidates; σ = 48.4.
+- **Rules, written at 12:52 UTC with no count of these bases in existence:** on the model if 2,241 ≤ S ≤ 2,435;
+  a real deficit if S < 2,193; his conjecture's window is 2,105–2,571; the one-repeat near misses T are a second
+  sample without a threshold. My expectation: on the model.
+- **Counter** `CUBE/src/pcube.c` (new; his was not read): third differences in radix b¹², branch-free digit
+  triples, exact 192-bit recheck of everything that survives 24 low digits. **Checked:** base 24 in full gives
+  18 hits and 27 one-repeat near misses, equal to his; 25 windows across bases 24–30 equal a Python reference
+  on candidate counts, a checksum of every carried limb, and the distinct-digit histogram
+  (`CUBE/runs/diagcheck.txt`); the M4 build repeats base 24 and the base-30 windows.
+- **Base 26 in full (13:03 UTC, the last check): 369 exact hits over 242,819,386,475 candidates, equal to his
+  published count;** and 382 one-repeat near misses (161 repeat 0, 221 repeat 25), which he had not counted:
+  0.994 of the 384.3 the crude model gives them. All 751 listed numbers re-verified with Python integers
+  (`CUBE/src/verify_hits.py`).
+- **Runs started** 12:49 UTC (ivory: bases 26, 27, 28, about 7.5 h) and 12:50 UTC (M4: base 30, about 4 h). Result
+  in CUBE.1.
+
+## REP.2 The held-out test, run blind: no deficit in either neighbouring length class (1.007 and 0.972 where 0.88 was the question); REP closed (2026-11-30 05:46–06:25 UTC; modeller and counter as two agents blind to each other, the director compares; `REP/BRIEF-MODEL.md`, `REP/BRIEF-COUNT.md`, `REP/model/` (NOTES, `predictions.csv`, `FROZEN.txt`, `TEST.md`, `POSTHOC.md`), `REP/count/` (NOTES, `counts.csv`, `ranges.csv`, `extreme.csv`, sources), `REP/compare.py`, `REP/compare.out`)
+
+- **Design.** The n whose n²‖n³ has b − 1 or b + 1 digits had never been counted; the odds model applies to them
+  unchanged. Cells are (missing symbols, excess copies); the anomaly is (2, 2) at length b. The modeller
+  generalised the model (low three digits exact × digit-sum class × leading digit), reproduced the known class
+  to 1.0001–1.0005, and froze `predictions.csv` at 05:48:49 UTC (sha256 `94e72ef2…ace47`, recorded in the journal
+  before any count existed) with the rules in `TEST.md`. The counter enumerated all 298,742,292,181 n of bases
+  12–36 (C with 128-bit integers against an independent Python count on every n of bases 10–20 and on windows of
+  10⁷ n at larger bases; two machines agree on three whole classes; 69 found at base 10; the known class equals
+  the published counts except for the one n per base of the stored ranges' known off-by-one). I re-checked 400
+  of its listed extreme numbers with Python integers: all right.
+
+| cell (missing, excess) | length | observed | frozen expectation | ratio | reading by the rule fixed beforehand |
+|---|---|---|---|---|---|
+| gate: (4, 3), (5, 4) | b − 1 | 26,905; 467,208 | 26,938.6; 468,516.5 | 0.999; 0.997 | within 2 %: the model transfers |
+| gate: (3, 4), (4, 5) | b + 1 | 58,606; 1,050,212 | 59,253.3; 1,058,054.9 | 0.989; 0.993 | within 2 % |
+| **A = (3, 2)**, two excess copies | b − 1 | **1,012** | 1,004.9 | **1.007** [0.945–1.069] | **no deficit** (3.8 σ above 0.88) |
+| **B = (2, 3)**, two missing symbols | b + 1 | **2,074** | 2,133.8 | **0.972** [0.930–1.014] | **no deficit** (3.9 σ above 0.88; 1.2 σ below 1) |
+| (2, 1) | b − 1 | 22 | 22.9 | 0.96 | too thin to decide |
+| (1, 2) | b + 1 | 44 | 46.5 | 0.95 | too thin |
+| (1, 0) all distinct; (0, 1) one repeat | | 0; 0 | 0.25; 0.49 | | |
+
+- **Verdict by the declared table: "neither".** Neither "two missing symbols" nor "two excess copies" carries a
+  12 % deficit into the neighbouring classes; a transferable deficit above about 6–7 % is excluded.
+- By base group B is 0.915 [0.84–0.99] at bases 12–24 (525 against 573.7) and 0.993 at 25–36; A is 1.003 and
+  1.008. The model itself runs about 1 % high at length b + 1 (0.989–0.993 in cells of 59,000 to 12 million).
+- **The original anomaly with selection allowed for** (`POSTHOC.md`): 0.88 at 582 expected, as the most extreme of
+  the 30 bins that were inspected, has p = 0.068 two-sided (0.033 for deficits only; 0.0035 for the bin alone).
+- **REP closed by its stop rule:** both mechanisms proposed were killed by exact computation (REP.0, REP.1),
+  and a fresh statistic fixed beforehand shows no deficit. The two-missing deficit at exact length b is a
+  fluctuation or something that exists only at length b and that nobody has been able to name. **What would
+  reopen it:** new exhaustive data at length b (more of base 50, or a base beyond), or a mechanism specific to
+  the pandigital length with a prediction for the existing 512.
+- **For the odds model:** the forecasting choice this supports is no extra tail correction beyond the
+  leading-digit factor (×0.98). That is a choice, not a measurement: the neighbouring cells bound a deficit that
+  travels with two missing symbols or two excess copies; they do not constrain a correction that acts only on
+  exact permutations (zero seen against 0.05 expected says nothing either way). The pessimistic reading (×0.67, a
+  deficit compounding toward zero missing digits) stays a sensitivity scenario with no support from the new
+  data. The published model is the maintainer's; no change is made.
+- The outside advisor's closing view (turn 3, `ADVISOR/2026-11-30-fresh-eyes.md`): no mechanism known to it
+  singles out the cell at exact length b; close the line without claiming noise was proved.
+
+## REP.1 The split of the digit sum between the two powers changes nothing (exact); a held-out test sized (2026-11-30 04:35–04:55 UTC, the director; `REP/two_sum.py`, `REP/two_sum_large.txt`, `REP/exposure.py`; `ADVISOR/2026-11-30-fresh-eyes.md` turn 2)
+
+- **Outside hypothesis 2** (each power's digit sum is fixed by n: n² mod b − 1 and n³ mod b − 1; the model
+  conditions only on their total). Exact count by a dynamic programme over the symbols with a defect budget
+  (missing symbols, extra copies), tracking the square's part sum and the cube's part sum; sanity: it counts
+  exactly b! permutations. **Ratio of the two-sum prediction to the total-sum prediction, averaged over n mod
+  b − 1, at 0 to 3 missing digits: 1.0000 at every base tested from 12 to 50** (18 bases; the only departures are
+  at base 13: 0.988 at zero missing, 1.0008 at one). Killed.
+- So both mechanisms proposed from outside are dead by exact computation, and the first look at the listed
+  numbers shows no skew. What is left is a fluctuation, or something no one has named.
+- **REP.2, the held-out test, sized.** The n whose n²‖n³ has b − 1 or b + 1 digits have never been enumerated.
+  Cells are (missing symbols, excess copies); the anomaly is (2, 2). Expected events under uniform digits,
+  bases 12–36, 3.0e11 n in all: (3, 2) 1,196 and (2, 1) 29 at length b − 1; (2, 3) 2,503 and (1, 2) 56 at
+  length b + 1. Two transfer rules, declared before any count: a deficit that follows two missing symbols
+  predicts 0.88 at (2, 3); one that follows two excess copies predicts 0.88 at (3, 2). Either is a 4–6 σ
+  effect at these exposures; neither appearing bounds a transferable deficit at about ±6 % and leaves "specific
+  to length b, or noise". About four core-hours.
+
+## REP.0 The two-missing deficit, day zero: no skew by power in the 454 listed numbers; the first outside hypothesis killed by an existing table (2026-11-30 04:15–04:50 UTC, the director; `L8/data/notable.csv`, `L8/data/models.csv`; `ADVISOR/2026-11-30-fresh-eyes.md`)
+
+The anomaly (L8.1): pooled over bases 12–50, numbers with exactly two missing digits are 512 against 582 expected
+(0.88 [0.81–0.96]); three to six missing fit at 0.994–0.999 (not exactly 1: five missing is 14.7 σ low at ratio
+0.998).
+
+- **The 454 listed numbers (bases 22–50):** 433 have two doubled digits and 21 one tripled digit (4.6 %; uniform
+  digits give 4/(3(b − 3)), about 4 %). Of the 866 doubled pairs, 16.1 % lie within n², 34.8 % within n³ and
+  49.2 % across the two; position counts alone give 15.5, 35.1 and 49.4 %. Nothing points at one power or at
+  the pairing of the two.
+- **Outside hypothesis 1 (GPT-6.2 Astra): the fourth low digits of n² and n³ move on a line as the fourth digit
+  of n varies.** Already in the tables: with four low digits exact the model expects 598.3 at two missing
+  against 598.6 with three (0.998–1.000 in each base group), and nothing moves at three missing. Killed.
+- The contrast between bases where a nice number is possible (0.846, 356 numbers) and where none is (0.971, 156)
+  is 1.4 σ: not evidence that the cause is tied to the residue classes.
+- Next, REP.1: an exact model with each power's own digit sum and no independence assumed between structure
+  and digit sum; then the noise protocol (a statistic fixed beforehand; a simulated maximum-residual p-value).
+
+## CX.2 Structured candidates across bases 17–329: periodic n make squares with no repeated digit, the cube never follows; no family comes within 20 % of nice above base 60 (2026-11-25 03:50–06:00 UTC, the director; `CX/families/fam.py`, `out_a.txt`, `out_b.txt`, `out_c.txt` (bases 281–400 still running at 329 when this was written))
+
+**Question.** Round 2 of "below exhaustive" judged, without measuring, that algebraically structured n cannot be
+nice. Do structured n come closer than random n at the bases where nice numbers are expected to exist?
+
+**Method.** For every base 17–329 with a range (b ≢ 3 mod 4), four families inside the range, each compared with
+random n of the same range (3,000 draws for mean and sd; the best of as many random draws as the family has
+members, up to 20,000): `rat` n = ⌊P·b^K/Q⌋ + c for Q among b∓1 and their powers, b²±1, b²±b+1 and 2…40 (n with
+periodic digits); `lin` n with digits α·i + β mod b; `sq` and `cb` the roots of squares and cubes whose digits
+are α·i + β. The score is the number of distinct digits among the b digits of n² and n³ (nice = b). 751
+(base, family) rows.
+
+| family | rows | mean (family best − best of equally many random n) | largest excess over the expected random best | smallest missing fraction, bases ≥ 60 |
+|---|---|---|---|---|
+| rat | 188 | **+2.06** digits (178 rows with equal counts) | **+13.1** (base 290: 220 of 290) | 0.200 (base 60) |
+| lin | 188 | +0.35 | +5.3 (base 134: 104 of 134) | — |
+| sq | 188 | +0.61 | +4.5 | 0.237 (base 173) |
+| cb | 187 | +0.83 | +3.0 | — |
+
+Random n miss 36.6–36.7 % of the digits on average at every base (e⁻¹ = 36.8 %). **No member of any family at
+any base misses fewer than 17.5 % (base 40); above base 60 the best is 20 %, and 21.9 % in bases 100–160 where
+a nice number is expected.** No member within 3 digits of nice anywhere (`near={}` on every row).
+
+**The one real effect, explained.** The `rat` outliers are n with periodic digits (base 290: period 5; base 305:
+46, 281, 164, 70, 117, 93, 258, 23, 140, 234, 187, 211, …). Their **squares have no repeated digit at all (122
+distinct of 122 at base 305; 114 of 116 at base 290)**, an event of probability 10⁻¹² for a random number.
+Reason: for n ≈ P·b^K/Q with Q | b^p − 1, the top and bottom halves of n² are expansions of rationals with
+denominator Q², whose digits in base b^p are arithmetic progressions; the three thirds of n³ are expansions with
+denominator Q³, quadratic progressions. So the b output digits fall into five windows (two for the square,
+three for the cube), each with nearly distinct digits inside. The cube shows it too (150 distinct of 183 at
+base 305 against 138 for random digits; the five-window model predicts 149).
+**But the five windows overlap each other like independent random sets.** In the Poisson count a family whose
+outputs split into c internally distinct classes gains a factor e^(b/(2c)) per member over a random n
+(c = 5: e^(0.1·b), 10⁶ at base 140, against the 10⁵⁹ needed), and a family with period p has about b^p
+members while its classes shrink to b/(5p) digits, so the gain per member falls as the family grows. The
+measured best follows the model: missing 0.8⁵ = 32.8 % on average for a five-window member against 36.8 %,
+and the best of 17,000 members reaches 24 %.
+
+**The best case worked by hand [model, not measured separately].** Q = b + 1 (n with two alternating digits):
+every pair of output digits is (t − 1, b − t) for a residue t mod b + 1, so n is nice exactly when the b/2
+residues used form a set with one member of each pair {t, −t}. The square's residues are −P²·j (two
+arithmetic windows, which can be placed), the cube's are P³·j(j − 1)/2 (three quadratic windows that wrap
+round the modulus b/100 times or more, which cannot). Counting the pair relations that remain gives odds of
+about e^(−0.2·b) per member, against e^(−b) for a random n, **but the family has about 2b members per base**:
+expected count 2b·e^(−0.2b), 10⁻¹⁰ at base 140. Larger Q lose the linkage between a block's digits (the
+exponent returns to the random one) faster than they add members. The measured family included all of these
+(every P for Q ≤ 400).
+
+**Verdict.** The judgement of round 2 (§4) is now measured: structure buys distinctness inside each algebraic
+window and nothing between windows; the best structured n at the bases that matter are 22–24 % from nice.
+Nothing here is a route to a second nice number. The exact statement that would have to fail for one to
+exist in such a family (five windows of digits of rationals with denominators Q² and Q³ partition the digit
+set) is a finite question per (b, Q) and is not pursued: the count of members is short of the odds by more
+than 10²⁰ at every base checked.
+
+## BX.3 Below exhaustive, round 3: the attempted lower bound and its three exits (2026-11-22 05:45–06:10 UTC, the director; `BX/ROUND3.md`)
+
+- **The numbers at base 64** [M / P]: 1.7·10^19 pair tests made; 1.3·10^16 pairs survive (37 certified digits
+  distinct; measured 11.77M per slice); about 1.2·10^9 n have 52 distinct digits when both ends are read to full
+  depth (uniform model); 1.2·10^-4 nice numbers expected.
+- **The argument** [P + M]: output digit p of n² is a function of n² mod b^(p+1) or of n² to relative precision
+  b^(p − len), so every certificate is a union of bottom-tree or top-tree nodes; the middle is uniform given
+  the ends (BX.1); hence every method is a choice of tree nodes to examine, the view model whose optimum BX.1
+  computed (flat join within ×1.03–1.11 at production weights, an ideal pairing on the floor). Not a theorem
+  for all methods.
+- **Exits:** (1) a certificate that is not a tree node: excluded [P]; (2) less than one unit per pair:
+  constants (CEIL.1, CW.1, PS.1); (3) counting without visiting: number of nice n = Σ_S (−1)^(b−|S|)·#{n : n²,
+  n³ use only digits in S} (Ryser), equivalently the digit histogram's Fourier transform vanishes off zero; both
+  need 2^64 exact restricted-digit counts cancelling from 10^22, and the balance conditions prune nothing that
+  distinctness of the certified digits does not [P].
+- **Status:** nothing below exhaustive; no round 4 planned for its own sake.
+
+## BX.2 Below exhaustive, round 2: the target stated (control 90 % of the outputs, not 40 %), the window lemma, structured families (2026-11-21 05:45–06:30 UTC, the director; `BX/ROUND2.md`, `BX/round2/window.py`, `window.out`)
+
+- **Where nice numbers are** [P, uniform model]: log10 of the expected count per base: 64: −3.9; 70: −3.4; 100:
+  −2.1; 130: −0.1; 140: +0.7; 150: +1.5; 200: +6.7. A second nice number is expected near bases 130–150 (n of
+  26–30 digits), far beyond any exhaustive search.
+- **What a method must control** [P]: with a fraction u of the outputs left to chance a trial succeeds with
+  probability (ub)!/b^(ub); at base 140: 10^54 trials at u = 0.60, 10^19 at u = 0.10, 10^11 at u = 0.05. The join
+  family with ends that share s positions (each list grows by b^(s/2)) balances at about 10^44 operations at base
+  140 and 10^65 at base 200 (the same crude model gives 10^16 surviving pairs for base 64's middle-out shape;
+  measured 1.3·10^16).
+- **Window lemma** [P; M]: a change of n by δ·b^i leaves n², n³ unchanged below position i and above i + L + 1,
+  i + 2L + 1: it scrambles 60 % of the outputs wherever i is. Measured share of outputs unchanged by a one-digit
+  change: 0.371, 0.380, 0.388, 0.390 at bases 60, 100, 150, 200, flat across the digit's position (40 random n
+  per base, every digit position).
+- **Structured families** [P]: n = [x][0^m][y] (blocks of n² abut) is the best sparse family: 8/15 of the
+  outputs controlled, u = 0.47; it has b^(2b/15) members, so it is expected to hold a nice number only for
+  b > 1,808. Closed forms with provably distinct digits (ramps, cyclic numbers) are too few and lead to
+  "a ramp is a perfect square" equations without solutions in the cases worked [J].
+- **Status:** nothing below exhaustive. Two of the three ideas I had named as not excluded fell the same
+  morning, on paper [P]: the affine middle digits for a fixed bottom are the bottom tree continued (the digit
+  at position k + j depends on A only through n mod b^(k+j+1)), and no description of n other than an end
+  certifies a digit (a factorisation refines an end). So the design space is "two trees met at chosen depths",
+  which `N5/REVIEW.md` bounds.
+- **The uniform model at large bases** [M, `BX/round2/sample.py`, 100,000–400,000 random n per base]: equal
+  pairs among the b output digits exceed the uniform expectation by +0.307 (b62), +0.380 (b64), +0.283 (b100),
+  +0.163 (b140), +0.182 (b200), standard errors 0.009–0.032: a bounded excess that does not grow with the base
+  (the last digit alone gives +0.05 to +0.17). Nice numbers are rarer than uniform by a constant ×0.7–0.85 [J,
+  Poisson heuristic]; no bias in our favour. Left for round 3: a written attempt at a lower bound for any exact
+  method.
+
+## CX.0 Construction instead of search: where a second nice number is expected, and why it cannot be built (2026-11-18, director, no hardware; `CX/NOTES.md`, `CX/ecount.py`, `CX/ecount.txt`)
+
+- **Computed** [uniform heuristic, range count × b!/b^b over bases with a range and a root class]: bases 11–60
+  (all searched, none found) carried 0.033 expected nice numbers; b62 2.2e-4, b64 1.2e-4, b65 3.3e-4. The per-base
+  expectation is lowest near base 55 and then grows without bound: the running total passes 1 between bases 125
+  and 128; base 140 alone expects 4.7, base 200 about 4.5 million among 1e92 candidates. Density stays e^(−b).
+- **Argued, not run** (`CX/NOTES.md`): (1) generic n has no locality (any digit change rewrites 3L + 2 of the 5L
+  output digits), so local search is BX's lottery; (2) carry-free polynomial n needs s²(s + 1) = b(b − 1)/2 (only
+  (3, 9) for s ≤ 2,000,000, checked) and cannot give the square 2L distinct digits; (3) rational-type n (near-repdigits, Q | b − 1)
+  can give n² distinct digits by design (one arithmetic progression mod b − 1) but then n³'s digits are quadratic
+  in the position and would have to equal the progression's complementary run; (4) bases to 60 are exhaustively
+  searched and show no structural family.
+- **Conclusion: closed by argument.** No agent was started. A verified negative it is not: nothing was measured
+  beyond the table.
+
+## BX.2 The pairing gap on real masks: closed (2026-11-17 05:50–08:20 UTC, the adversary resumed; `BX/a3-adversary/NOTES.md` "Day 2", `BX/a3-adversary/day2/`; real super-units b64 712012851 and 400000017, b62 696365039 and 123456791, shape (4, 10))
+
+- **The gap, per admissible n at b64** [M; b62 has the same ratios]: pairs 3.58e-3; passing pairs 2.64e-6; G2 flat
+  64-pair words 5.61e-5; G2 kept words 2.76e-5 (kept fraction 0.492, reproducing the staged unit and the
+  prototype's survivors exactly); words holding at least one passing pair 2.45e-6 (×11 below kept); optimally
+  packed words 4.2e-7 (×65 below kept).
+- **Why none of it is reachable:** 91 % of kept words hold no passing pair, and certifying such a word needs digits
+  of the top that cover all 64 bottoms: 5–8 of the top's own digits in 86 % of cases (median 6), specific to the
+  top. Covers that can be precomputed per chunk: the common mask skips 51 %, 2-covers add 7–9 %, 3-covers < 1.5 %.
+- **Schemes** (costs: the G2 review's bands, word = 7 + 0.9 ps per digit ORed central, skip test 1 ps, child reorder
+  5–60 ps): best practical = per-(class, unit) presence buckets on the 4–5 most frequent digits: ×1.14 at b64
+  (×1.04–1.18), a loss at b62 (children outnumber kept words ×2.3); parent sort key only: ×1.03–1.06;
+  clustering, full sorts, greedy chunk formation: within ×1.13 of G2's word count; two-sided blocking ×1.03;
+  hierarchical masks cut only skip tests (9 % of the cost); early exit from a word saves nothing (11 of ≈ 16
+  lookups still needed); a trie over tops needs ×1.43 fewer lookups per lane but more per 32-lane warp (CPU build
+  0.5× G2's loop). **Ceiling with every auxiliary cost at zero: ×1.36 at b64.**
+- Asymmetry: tops skewed only on digits 1–3 (45–54 % of tops at b64), bottoms only on residue digits; pairwise
+  co-occurrence null; G2's 8-bit key already uses them. Not measurable here: binary matrix multiply on tensor
+  cores (capped near ×1.25 by the per-pair zero test even if the multiply were free).
+- **Verdict: kill criterion met (nothing ≥ ×1.5). The pairing line is closed; what is left is the cost of the
+  64-pair word itself, i.e. the GPU benchmark.**
+
+## BX.1 Below exhaustive: three independent attacks and the director's own accounting (2026-11-16 16:28–18:45 UTC; `BX/COMMON.md`; `BX/a1-progressions/NOTES.md` (+ `code/`, `out_*`), `BX/a2-digitsets/NOTES.md` (+ `code/`), `BX/a3-adversary/NOTES.md` (+ `code/`, `data/`))
+
+- **Question:** can any method do work that grows more slowly than the number of candidates, or find a condition
+  on partial information that involves the middle output digits?
+- **A1, polynomial progressions and lattices: no** [M at b20–62]. Every middle output digit behaves as a random
+  function of each single digit of n (b62: 36–48 values on changing one digit; random 39); no view of up to
+  L − 2 digits of n and no n mod q (q ≤ 1,500) predicts a middle digit by more than 0.04 (noise 0.02); output
+  digits do not predict it either. A counting identity: any prescribe-outputs-and-solve method (any lattice, both
+  progressions together, solving free) pays one call per allowed choice while each fixed digit cuts one digit of
+  candidates: it loses to the tree at every node (b40 prototype 41.7 k operations per top against 29.6 k).
+  **New exception to "two outputs per fixed digit": ramified slices p^j | n for b = p·q** (n/p^j mod q^c certifies
+  2c outputs; ×12 fewer tree nodes per candidate in the 49 | n slice at b28); useless for finding (each digit of
+  slicing gives up a factor b of the expected count for ≈ e^1.2).
+- **A2, the exact cover: no** [M at b17–40 and at the real b62 shape]. Complement conditions computable per side
+  reject 0 of 4,400 AND survivors (0 of 150 at b62); digit-class identities reduce to the mod b − 1 root;
+  mod b + 1 splits and value bounds reject < 8 % and need n. The best possible adaptive digit tree (exact DP) is
+  ×4–6 worse than the flat join; CP-SAT and CaDiCaL sit at ×1–16 of that tree with no trend and ~1e5 slower per
+  node, and reveal no pruning rule. Inclusion–exclusion: truncation at level m errs by exactly Σ C(f_n − 1, m)
+  over non-nice n; the full sum is 2^b terms. Representations: O(L²), no merge level. Side finding: the 2026-08
+  CP-SAT model admits digit-count splits that cannot occur (results unaffected).
+- **A3, measurement and adversary: no hidden structure; a lower-bound model with its optimum** [M]. Every
+  candidate of bases 10–33 (≈ 7e9 n) and windows at b40–62: no residue (1,643 moduli), digit statistic, position
+  feature or boosted model predicts niceness or the middle (held-out R² = shuffled control); the middle given
+  the ends is uniform to 1e-4 per digit, pairwise independent (square–cube pairs included), passes an all-orders
+  test, and the near-nice tail matches the product formula (0.977 ± 0.016). "View certificates" model (views =
+  fixed digits of n or n mod m; a view reveals outputs constant across it; discard only on a repeat): exact
+  optimum for b20–33 by a fractional cover over all prefix × suffix views: the flat join is ×1.5 → ×5.9 above
+  the floor at unit weights (≈ ×1.085 per base), ×1.03 → ×1.11 at production weights by b32; **an ideal join that
+  pays only for pairs passing disjointness lands on the floor.**
+- **The one slack left: the pairing step, which is orthogonal vectors on digit masks.** Ideal inside a transversal
+  unit: ×8–27 on the pair term (A2 I8); dual trees cost 6–10× a flat AND, block prunes ×1.0–1.2, digit keys
+  ×1.3–1.5; G2's sorted-chunk skip keeps 0.45–0.58 of chunk incidences.
+- **Verdict:** no method below exhaustive, with measurements behind each angle. What remains is constant-factor
+  structure: G2 (≈ ×5 at b64 if the GPU costs hold) and whatever of the pairing gap a GPU can take.
+
+## N5.1 Adversarial review of the no-shortcut argument (2026-11-10, agent, no hardware; `N5/REVIEW.md`, `N5/raw/` (`psj_mc.py`, `model.py`, `psj_floor.py`, `gap64.py` and outputs); ~25 CPU-seconds)
+
+No hole that changes the exponent. Step 1 of the argument corrected: a pair with overlap o knows
+2(L + o) digits. Prefix–suffix join model: flat floor ≈ 2e18 AND-units at b62, 1.6e19 at b64;
+output-sensitive floor 3.4e17 / 1.6e18; information floor 4e10 / 5e11 (unreachable: list building).
+The uniform-digit model holds within 10–20 % down to joint pass rates of 1e-6 (tops measured/model
+0.87–0.94 at b62, bottoms 0.76–0.95). Lattice prescription ×3000–5000 worse than the join; partial
+edge digits ≤ ×1.01 per base; cost per expected find at b150 ≥ 1e34 even with free lists and a
+perfect join. One open engineering idea (digit-key indexed pairing, N10).
+
+## L8.1 Near-miss tail test of the probability model (2026-11-01, agent; `L8/RESULTS.md`, `L8/models.py` etc., `L8/data/`)
+
+Exact detailed histograms for bases 12–49 + base 50's 24 % sample (~1.1e9 numbers in the top 7
+bins; brute-force recount of b20/22/24 matches the API). **Near tail (3–6 missing digits): the
+project's model applied at every depth fits within 2–3 % (pooled 0.97–0.98); the plain iid model is
+13 % high** (so dropping August's ×0.846 was right). **A leading-digit factor is missing from λ**:
+the top digits of n² and n³ are both set by n's top digits; adding the top digit of each power
+brings depths 3–6 to 0.99–1.00 and explains the per-base scatter (χ² 3,890 → 156 over 25 bases;
+correlation 0.91); at k = b it is 0.86–1.06 per base; folding it in moves today's 5.45 % to 5.34 %
+(ahead: b60 ×0.99, b62 ×0.91, b64 ×1.02). **Two missing digits: 512 observed vs 582 expected, ratio
+0.88 [0.81–0.96]**, even across bases but mostly from the bases that flagged it in August; the bases
+added since give 0.96 [0.82–1.12]; no arithmetic cause found. One/zero missing: 7 vs 5.7, 0 vs 0.05.
+**For the cost model:** the correction at k = b is ~0.67–1.0 (0.53–1.14 with CIs); today's 5.45 %
+→ **~4.7 % best guess (3.7–5.3 %)**; nothing shows under-prediction; costs and search order
+unchanged; METHODOLOGY's "the tail is untested" → "tested to two missing digits; may be up to
+~1.5× optimistic"; 77 % of today's odds come from bases 12–25. Per-base factors: `L8/data/top_factor.csv`.
+Proposed (needs the project owner's OK: it changes the published headline): add the leading-digit factor to
+`scratchpad/2026-08-cost-probability/build.py` and the METHODOLOGY note.

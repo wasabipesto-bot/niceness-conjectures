@@ -1,0 +1,594 @@
+# Findings: what was closed and what was found
+
+Every result on the twelve niceness conjectures and on the mathematics that grew out of them, in full: the
+statement, the idea of the proof or the design of the count, what it does and does not give, and how it was
+checked. The short version is the table in [`README.md`](README.md); what failed is in
+[`DEAD-ENDS.md`](DEAD-ENDS.md).
+
+Statements refer to `conjectures/README.md` ("the conjectures page") and `conjectures/lean/` of
+[danstoyell/nice_numbers_research](https://github.com/danstoyell/nice_numbers_research), read at commit `7eb2feab`
+and again at `68f8d8c` (2026-12-02) and `8849265` (2026-12-11). That page marks conjectures 7 and 11 as proved by
+another contributor (zeolite) and checked in Lean; conjecture 7 was also proved here, independently, on the same
+day, and its section is kept for the sharper written constants and the corollaries. Paths are relative to the
+root of this repository. **All of this was produced by AI agents; each section says how it was checked, and no
+human has read the written proofs.**
+
+## What is closed
+
+Three of the twelve are settled and none is disproved: conjecture 7 by a proof that is now also checked in Lean,
+conjectures 8 and 9 by exhaustive counts. **`Niceness.conj7` is proved in Lean 4** (`LEAN7/pkg/`); `conj8` and
+`conj9` are true as stated by the counts, which are not Lean proofs. **Two more are proved in writing only:
+the existence statement of conjecture 6 (`conj6`)**, with θ = 0.635 (added 2026-12-02), **and conjecture 10
+(`conj10`)**, with c = 0.79 (added 2026-12-03). Neither is formalised; see their sections. The constructive form
+of conjecture 6 is untouched.
+
+| # | conjecture | status after this work | how | what it is not |
+|---|---|---|---|---|
+| 7 | no Fourier structure beyond the digit sum | **closed: proved in Lean 4** as `Conj7.conj7_holds : Niceness.conj7`, no `sorry`, standard axioms only | a Lean proof with (c₀, C) = (100, 1024), and a written proof with (2, 87) for every b ≥ 3 | the sharper constants and the corollary on residues are in the written proof only |
+| 6 | atypically diverse roots, existence form | **proved in writing** (not in Lean): θ = 0.635 for every b ≥ B with b mod 5 ≠ 1 | low digits prescribed one at a time, Weyl differencing for the rest, Bonferroni; three independent readings, no error found | not a Lean proof; B is about 2^16000; the constructive form (3b/4 for b = 2ᵏ) is open |
+| 10 | exact balance between the alphabet halves | **proved in writing** (not in Lean): c = 0.79 for every b = 2ᵏ with k ≥ 36369, 4 ∤ k; the probability is √(2/(πb))(1 + o(1)) | exact Fourier product formula over all digit positions, an inverse theorem for cubic Weyl sums proved with explicit constants, Fourier weight on major arcs from a prefix and a suffix of digits; three independent readings, no error found | not a Lean proof; nothing below k = 36369; only powers of two |
+| 8 | last two labels for (n, n²) | **true**: the ratio is 0.971, 0.972, 0.895 at bases 24, 26, 30 | exhaustive count with an independent counter | a computation, not a proof object |
+| 9 | pandigital cube counts | **true**: 2,349 against 2,338.16 expected | exhaustive count with an independent counter | a computation, not a proof object |
+| 4 | subquadratic join through the cube's middle | open; its stated payoff does not follow, and its general-list form is conditionally hard | size of its own output term; a reduction from point–line incidences | not a disproof |
+| 1 | recover the last two labels | open; two calibration points, both at the fair rate within 2σ | counts for cubes and for (n, n²) | no evidence at large b |
+| 12 | roots made of two constant runs | open; **verified in every base ≤ 100,000** (known before: ≤ 256, and 512) | a reduction (each run forces digits of both powers at its own end) and an exact check of what remains; two programs | not a proof for every base |
+
+The other four (2, 3, 5 and 11) are untouched; 11 is proved on the conjectures page.
+
+## Conjecture 7: a second, independent proof (`C7/PROOF.md`, `C7/check.py`)
+
+*Status on the conjectures page (read 2026-12-04): proved by zeolite on 2026-12-02 with c₀ = 8, C = 240, checked in
+Lean. The proof below was found independently (written 2026-12-01, in Lean on 2026-12-02 at 05:50 UTC). What it
+adds: the written constants (c₀, C) = (2, 87) for every b ≥ 3 and c₀ = 1 for b ≥ 4, the counterexample at b = 3,
+and the table of what follows for residues, which agrees with the page's new remark that the stated consequence
+is false as written.*
+
+**Theorem.** For every base b ≥ 3, every split s + c = b, every real θ and every δ > 0: if |F(θ)| ≥ e^(−δb), then
+all but 87·δ·b of the b phases lie in one closed arc of length 2/b. With arcs of length 1/b the same holds for
+every b ≥ 4.
+
+The swap-averaging sketch is right, and needs three repairs:
+- **Leading digits.** Condition on the position of the digit 0. What remains is an unconstrained bijection onto
+  {1, …, b−1}, so every swap is allowed.
+- **The pair-by-pair step is false as sketched.** If the unused values are the even digits and the phase
+  difference is 1/2, every factor equals 1. The repair: reveal only about (b−1)/12 pairs. The unused set then
+  stays dense, and for a dense subset of an interval the sum of e(xΔ) is bounded by the Dirichlet kernel plus the
+  number of missing values, uniformly in Δ. No case analysis on small denominators is needed.
+- **Constants.** One pair with phases at least 1/b apart costs a factor 0.8454. The worst base is b = 5, which
+  gives C = 86.87; the limit for large b is 71.4.
+
+**c₀ = 1 fails at b = 3.** With s = 1, c = 2 the set has two elements, (1, 6) and (2, 3), and θ = (3/4, 1/4) gives
+|F| = 1 with one phase outside every arc of length 1/3. This is why the theorem quotes c₀ = 2; it agrees with
+review note 7 of the Lean README.
+
+**The stated consequence is too strong as worded.** For the intended splits, with both parts a fixed fraction
+of b, the theorem gives:
+
+| modulus M (coprime to b) | what follows |
+|---|---|
+| M ≤ b^A | equidistribution on the digit-sum coset with error e^(−Ω(b)) |
+| ln M up to about √(b ln b) | total variation distance tends to 0 |
+| M up to e^(c₁b) | every non-trivial character is at most b^(−c); pointwise discrepancy tends to 0 |
+
+Moduli b^j − 1 are the reason: only about s/j positions have a far phase. Exponentially small error at
+exponential M is neither proved nor refuted. For unrestricted splits the statement is false outright, since M can
+exceed the range of X.
+
+**In Lean (`LEAN7/pkg/`, 2026-12-02).** `theorem conj7_holds : Niceness.conj7` is proved against the statement
+imported unchanged from commit `7eb2feab5b3d1cc61ca5d67cc75c25ead954cc6c` (a pinned Lake dependency; Lean v4.36.0,
+Mathlib v4.36.0): 1,518 lines, no `sorry`, axioms `propext`, `Classical.choice`, `Quot.sound`. The formal proof
+takes c₀ = 100 and C = 1024: bases up to 100 are then trivial (the arc covers the circle), and above 100 crude
+bounds suffice (far pairs at distance 4/b, pair factor 7/8, at most ⌊(b−2)/32⌋ pairs, giving
+|F| ≤ (15/16)^min(pairs, cap)). The bridge from `splits` to embeddings `Fin b ↪ Fin b` with nonzero leading
+digits is the longest part. It was rebuilt from clean sources twice, by the directing agent and by an
+independent checking agent, which also compared the dependency byte for byte with a fresh clone and replayed
+every module through the kernel checker `leanchecker` (`LEAN7/CHECK.md`).
+
+**How the written proof was checked.** `check.py` asserts every lemma and every quoted constant numerically,
+including 494 exact values of |F| at b ≤ 10 and base 4 exhaustively. One independent model refereed the first
+version and found no error in the lemmas. The directing agent read every lemma and recomputed the constants. No
+human has read it; the Lean proof does not depend on it.
+
+## Conjecture 6, existence form, is proved in writing (`C6/PROOF.md`, `C6/check.py`)
+
+**Theorem.** There is B such that for every base b ≥ B with b mod 5 ≠ 1 some n has ℓ_b(n²) + ℓ_b(n³) = b and at
+least 0.635·b distinct digit values among the digits of n² and n³. This gives `conj6` with θ = 0.635 > 1 − 1/e; the
+condition b mod 4 ≠ 3 of `Admissible` is not used. B is effective but about 2^16000 (a crude explicit divisor
+bound; nobody tried to make it small).
+
+**Why standard exponential sums suffice.** The conjectures page's status note expects the proof to need equidistribution
+along orbits of b modulo q³. This route avoids rational roots altogether:
+
+1. *The low digits can be prescribed.* If a′ = n mod bᵏ and d is digit k of n, then digit k of n² is
+   (c₂ + 2a₀d) mod b and digit k of n³ is (c₃ + 3a₀²d) mod b, with c₂, c₃ depending on a′ only. With a₀ = b − 1 the
+   two digits are c₂ − 2d and c₃ + 3d, so among the b values of d at most (gcd(2,b) + gcd(3,b))·2k + gcd(5,b)
+   ≤ 10k + 5 give a digit already used or two equal digits. So the low s digits of n can be chosen one at a time
+   to make the low s digits of n² and of n³ 2s distinct values, for s up to about b/10, with a positive
+   proportion of choices at each step.
+2. *The rest is equidistributed.* Fix such a low part a and write n = x·bˢ + a. The digits of n² and n³ above
+   position s are digits of a quadratic and a cubic in x, and x runs over an interval of length about b^(b/10).
+   Weyl differencing with exact rational coefficients (denominators are powers of b) gives joint equidistribution
+   of every set of at most four digit positions, with relative error o(1), outside about 0.0015·b discarded
+   positions. Resonances between the two powers (for instance a ≡ 2/3 modulo a power of b, which makes a stretch
+   of n³ a copy of n²) are excluded by finitely many conditions gcd(A + aB, b^∞) ≤ b^λ on a, and a count shows
+   that the tree of step 1 contains an a meeting all of them.
+3. *Bonferroni.* With 2s ≈ 0.199·b values fixed and 0.80·b free digits, the order-4 inclusion–exclusion bound gives
+   an average of at least 0.6378·b distinct values over x, so some x reaches it.
+
+**What the method gives and does not give.** θ can be pushed to any value below 0.2 + 0.8·P₄(0.8) = 0.6386 with
+the same proof (P₄ is the order-4 truncation of 1 − e^(−γ)); the heuristic mean of this family is
+0.2 + 0.8(1 − e^(−0.8)) = 0.6405. Prescribing more digits would give more (a probe at bases 49–85 with all but two
+of the root's digits prescribed measured 0.659·b–0.663·b, and for gcd(b, 6) = 1 the greedy bound allows it), but
+the equidistribution argument needs the free part to be longer than the prescribed part, so that is not proved.
+The conjectures page calls such a root an exponentially rare digit event; we did not prove the rarity, only the existence.
+It is an existence proof: finding x is a search, and nothing here bears on the constructive form.
+
+**The constructive form (3b/4 for b = 2ᵏ): explicit rational families do not reach it** (probe of 2026-12-05,
+`C6C/NOTES.md`). Best fraction of distinct digits in explicit polynomial-size families of roots: repdigits
+P(bᴸ − 1)/m with small shifts, two-run numbers, and n = ⌊P·bᴸ/Q⌋ for Q = m², b + 1, b² + 1, b² ± b + 1, m(b + 1).
+
+| k (b = 2ᵏ) | repdigits ± 2 | two runs | repdigits + a shift up to b | other denominators (best of six) | best of 20,000 random roots |
+|---|---|---|---|---|---|
+| 7 | 0.727 | 0.758 | 0.758 | 0.750 | 0.734 |
+| 9 | 0.684 | 0.705 | 0.717 | 0.691 | 0.689 |
+| 10 | 0.691 | 0.706 | 0.706 | 0.695 | 0.678 |
+| 11 | 0.685 | 0.695 | 0.699 | 0.680 | 0.664 |
+| 13 | 0.684 | 0.691 | 0.697 | 0.681 | 0.647 |
+| 14 | 0.680 | 0.681 | 0.683 | 0.678 (sampled) | 0.643 |
+
+- At k ≤ 7 some family reaches 3/4, but so does the best of 20,000 random roots at k = 5 and 6 (0.84, 0.78), so
+  the witnesses at b = 8 and 32 say little about large k.
+- From k = 9 on no family reaches 3/4, and the best falls with k (repdigits at k = 15, 17, 18: 0.675, 0.673,
+  0.673). The limit is 1 − 0.6·e^(−0.6) = 0.671, the "about 0.67b" of the conjectures page: the winners have a square with
+  no repeated digit (0.4b), and a cube whose three windows behave like random sets, inside (0.906·L distinct each)
+  and against each other and the square.
+- The arithmetic of 3/4: if a method makes a fraction x of the output digits distinct by design and the rest are
+  random, the coverage is 1 − (1 − x)·e^(−(1 − x)). 3/4 needs x ≥ 0.643; the digits of n control at most 0.4 (two
+  output digits per digit of n, from either end). So θ = 3/4 seems to need the control of the cube's middle that
+  every search method lacks, and 0.671 is the natural threshold for a construction from the known handles.
+- This is a computation on these families only, not a proof that no polynomial-time construction exists.
+
+**How it was checked.** Nothing is cited: every inequality (Weyl differencing for degree 2 and 3, the divisor
+bound, the Fejér kernel, the congruence counts, Bonferroni) is proved in the file. `check.py` tests twelve
+ingredients by machine (the greedy count is attained with slack 0 for every b in 7…130). Three independent
+readings found no error: the program director's, an outside model's (GPT-6.2 Astra, as a hostile referee: seven
+cosmetic points, all applied), and a separate agent's that saw only the proof and ran toy-scale experiments that
+could have falsified a step (126,812 exact exponential sums at bases 6–30; none contradicts the case analysis).
+**It is not formalised, no human has read it, and nothing can be machine-tested at the real size of B.** A literature
+search on 2026-12-06 found no prior work (`L7/2026-12-06.md`): the nearest results prescribe or forbid digits of one
+polynomial in a fixed base (Swaenepoel, squares with a positive proportion of preassigned digits; Maynard,
+polynomials with restricted digits).
+
+## Conjecture 10 is proved in writing (`C10/PROOF.md`, `C10/check.py`)
+
+**Theorem.** For every b = 2ᵏ with k ≥ 36369 and 4 ∤ k, at least 0.79·|A_b|/√b of the roots n ∈ A_b have exactly
+b/2 of the b digits of n² and n³ below b/2. More precisely P(S = b/2) = √(2/(πb))·(1 + o(1)), so every
+c < √(2/π) = 0.798 works with a larger threshold. This is `conj10` as stated in `Statements.lean`. The threshold
+2^36369 is effective; it comes from the exponents of the inverse theorem below and nobody tried to lower it.
+
+**Why the fixed-base obstruction does not apply.** The conjectures page expects a local limit theorem for cube digits,
+whose fixed-base analogue is open. In base b with about b digits the situation is different, for a reason that
+can be said in one line: a function that is a product over digit positions has a Fourier transform that is a
+product over the digits of the frequency, and its L¹ mass on the frequencies where the Weyl sum is large is only
+(C·log b)^O(log_b T) = T^o(1).
+
+1. *Exact expansion.* For F(N) = ∏ᵢ fᵢ(digit i of N) on N mod b^w, F̂(h) = ∏ᵢ φᵢ(bⁱh/b^w) with
+   φᵢ(t) = (1/b)Σ_d fᵢ(d)e(−td). With f(d) = e(θ·[d < b/2]) on every position of n² and n³ (leading digits
+   included) this writes E e(θS) as a finite sum over pairs of frequencies of Fourier weights times
+   Z = E_n e(α₂n² + α₃n³). No smoothing.
+2. *Large sums sit on arcs.* If |Z| ≥ 1/T, an inverse theorem for cubic Weyl sums puts α₂ and α₃ within
+   (bT)^O(1)·b^(−w) of rationals with denominator (bT)^O(1). The proof gives it with explicit constants (a sum of
+   size δM forces Q ≤ 2²⁴⁰δ⁻⁷⁸ with ‖Qγ_j‖ ≤ 2⁷¹¹δ⁻²³²M⁻ʲ), by van der Corput twice and a Vinogradov-type lemma;
+   no divisor bound, whose M^ε would be fatal here. The congruence defining A_b is handled inside one residue class
+   modulo b − 1; that is where non-dyadic rationals appear.
+3. *The weight on arcs is small.* A frequency on such an arc is determined, up to four choices, by its first
+   O(log_b T) and last O(log_b T) base-b digits, and |φ| at a position is at most 1/min(a, b − 1 − a) for the
+   corresponding digit a. So the total weight is (2 ln b + 4)^O(log_b T). Sums below b⁻³ therefore contribute
+   O((log b)²⁸·b⁻²) in total.
+4. *On the arcs of large sums the middle digits are fair bits.* Near a dyadic rational every factor at a middle
+   position is within 2π·b⁻⁴ of the digit mean (1 + e(θ))/2; near a non-dyadic rational one factor in every 239
+   has modulus at most 0.96, so the product is exponentially small. Hence all but 705 positions at each end of
+   each power can be replaced by independent fair bits, with error O((log b)²⁸·b⁻²) in the characteristic
+   function for every θ, parity included.
+5. *Inversion.* The 2,820 edge digits keep whatever joint law they have and move the binomial target by at most
+   1,410; Wallis' product gives the constant.
+
+**What the method gives and does not give.** The same argument compares P(S = m) with an edge-shifted binomial
+for every m, not only m = b/2, with the same error. We expect it to work unchanged for any interval of digit
+values in place of [0, b/2), since only the bound |φ(t)| ≤ C/(b‖t‖) and a factor below 1 away from 0 are used;
+that is not written out. Statistics that are not products of interval-type functions of single digits (the number
+of distinct digits, for instance) are outside it, because their per-digit Fourier mass is not logarithmic. Powers
+of two are used where dyadic and non-dyadic rationals are separated; we have not worked out other bases. It says
+nothing below k = 36369, where sampling shows the Gaussian value already at b = 128.
+
+**How it was checked.** Only Wallis' product is cited; the inverse theorem is proved in the file. A script tests
+the ingredients by machine. Three readings found no error: the program director's (every inequality re-derived),
+an outside model's as a hostile referee, and a separate agent's that saw only the proof and ran experiments that
+could have falsified single steps (291,083 instances of the Vinogradov-type lemma, the degree-2 inverse theorem
+with the proof's intermediate constants, the arc-mass bound by brute force, the model against sampling). Three
+slips were repaired, none in the argument. One caveat on independence: the route through the inverse theorem was
+proposed by the same outside model that later refereed the written proof. **It is not formalised, no human has
+read it, and the constants of the inverse theorem cannot be tested at any reachable size.** A literature search on
+2026-12-06 found no prior work (`L7/2026-12-06.md`): the nearest is the local limit theorem for the digit sum of
+squares in a fixed base (Drmota–Rivat; Mauduit–Rivat). Drmota, Mauduit and Rivat (2011) list the fixed-base digit
+sum of polynomials of degree at least 3 as open; this theorem does not answer that (another statistic, a growing
+base). The inverse theorem for Weyl sums that the proof establishes with explicit constants is, without
+explicit exponents, a known result (Green and Tao, *The quantitative behaviour of polynomial orbits on
+nilmanifolds*, Ann. of Math. 175 (2012), Proposition 4.3); an error in our constants would move the threshold on
+k, not the theorem. The same holds for the two theorems below that build on this proof.
+
+## Beyond conjecture 10: exact balance among 2ʲ blocks of the alphabet (`C10J/PROOF.md`)
+
+**Theorem J (proved in writing, 2026-12-06; not in Lean).** Let b = 2ᵏ with 4 ∤ k, let m = 2ʲ with
+1 ≤ j ≤ k/2328 − log₂(k ln 2 + 2), and split the alphabet into m blocks of b/m consecutive labels. The proportion of
+n ∈ A_b for which every block receives exactly b/m of the b digits of n² and n³ is
+
+  M_j(b)·(1 + ε),  |ε| ≤ 2(m + 2)(932m + 32)²/b + 220·b^(−m/6 − 0.4879),  M_j(b) = b!/((b/m)!ᵐ·mᵇ).
+
+j = 1 is conjecture 10. The condition on j is the same as k ≥ k₀(j), and k₀(j) ≤ 2400j + 36369.
+
+- **What it adds.** M_j(b) is the probability of the same event for b independent uniform digits. At j = k it
+  would be b!/bᵇ, the probability of niceness in the random-digit model. The theorem proves that model's
+  prediction for exact balance at every coarse level of the alphabet, up to about b^(1/2328)/log b blocks. It says
+  nothing at the level of single labels.
+- **How rare.** For fixed j the event has probability of order b^(−(m−1)/2). At the top of the range it is rarer
+  than any fixed power of b, still with exact asymptotics.
+- **Also proved:** the same for every target vector within C√b of the centre (a local limit theorem for the vector
+  of block counts), and sup|χ − χ_mod| ≤ 175·b^(−2m/3 + 0.012) for the characteristic functions.
+- **Proof.** The conjecture-10 proof with a test function constant on blocks. The envelope and the L¹ norm grow
+  by a factor m. On non-dyadic arcs the factor 0.96 becomes 1 − 1/(6m²); it has to depend on m, because for the
+  rational 1/(b + 1) nothing better is possible. The threshold on Weyl sums becomes b^(−m) and the number of edge
+  positions 233m + 8. The inversion is on the m-dimensional torus, with an exact identity for the shift caused by
+  the edge digits. The binding condition is the L¹ one.
+- **How it was checked.** As the conjecture-10 proof: the program director's line-by-line reading; an outside
+  model as a hostile referee (every lemma correct; two slips repaired, a mis-stated logarithm inequality and a
+  constant rounded down in its sixth digit, neither changing a statement); a separate agent that saw only the two
+  proofs and ran experiments that could have falsified single steps (no error found). Sampling at b = 32 … 2048
+  agrees with the model at j = 1, 2, 3 (`C10J/probe_*.out`). **It rests on the conjecture-10 proof and its
+  inverse theorem; it is not formalised and no human has read it.**
+
+## A local limit theorem for the digit sum of n² and n³ (`C10S/PROOF.md`)
+
+**Theorem S (proved in writing, 2026-12-07; not in Lean).** Let b = 2ᵏ with k ≥ 36369 and 4 ∤ k, and for n ∈ A_b let
+Σ(n) be the sum of all base-b digits of n² and n³. Σ(n) is a multiple of b − 1, and
+
+  P(Σ = b(b − 1)/2) = (b − 1)·U_b(b(b − 1)/2)·(1 + ε),  |ε| ≤ 1.2·10⁷/b,
+
+where U_b is the law of the sum of b independent uniform digits. Hence P(Σ = b(b − 1)/2) = √(6/(πb))·(1 + ϑ) with
+|ϑ| ≤ 1.21·10⁷/b. The same holds at every s ∈ (b − 1)ℤ within C·b^(3/2) of the centre (C ≤ √(ln b)/5), with error
+3.4·10⁴·(C + 1)/√b.
+
+- **What it is.** A nice number has digit sum exactly b(b − 1)/2. The theorem gives the exact asymptotic share of
+  roots that meet this necessary condition. With conjecture 10 and Theorem J it is a third exact event with the
+  probability of the random-digit model, here times the lattice factor b − 1.
+- **Literature.** Drmota, Mauduit and Rivat (2011) list the local limit theorem for the digit sum of polynomials
+  of degree at least 3 in a fixed base as open. This is the statement in a growing base, for n² and n³ together;
+  it does not answer the fixed-base problem. No prior work found (search of 2026-12-06; the referee knew of none).
+- **Proof.** The conjecture-10 proof with the test function e(θd). On A_b the digit sum is ≡ n² + n³ ≡ 0 mod b − 1,
+  so the characteristic function has period 1/(b − 1) and only |θ| ≤ 1/(2(b − 1)) is needed. There the transform is
+  the constant's transform shifted by less than one cell. On non-dyadic arcs the threshold 1/(2b) has to become
+  0.84/b; a new lemma gives every threshold up to 1/(b + 1), which is sharp. The inversion needs an explicit local
+  limit theorem for sums of uniform digits (error 0.2001/N), proved in the file. The thresholds and constants of
+  the conjecture-10 proof are unchanged.
+- **Not done.** The digit sum of n³ alone (there the arcs at J/(b − 1) carry main terms) and bases that are not
+  powers of two: remarks only.
+- **How it was checked.** As the others: the program director's line-by-line reading; an outside model as a
+  hostile referee (every lemma correct; one equality sign corrected to ≤ and seven cosmetic points, no statement
+  changed); a separate agent that saw only the two proofs and ran experiments that could have falsified single
+  steps (no error found; it also confirmed that the new non-dyadic lemma is sharp). Sampling at b = 32 … 512: the
+  ratio to the prediction is 0.85, 0.92, 0.98, 1.00. **It rests on the conjecture-10 proof; it is not formalised
+  and no human has read it.**
+
+## The digit sum of P(n) for every integer polynomial of degree d ≥ 2, in every large base (`C10U/PROOF.md`: one self-contained proof)
+
+**Theorem (written proofs, 2026-12-10 for prime powers and 2026-12-11 for every base; of its three parts only the
+inverse theorem, Theorem A, is in Lean; no human has read them).** Let d ≥ 2 and P ∈ ℤ[X] of degree d with leading coefficient ℓ ≥ 1 and P(n) ≥ 0 for every integer n ≥ 0. Let
+q be an integer with q ≥ B₀(d), where
+B₀(2) = e^151.38, B₀(3) = e^946.23, B₀(4) = e^5650.73 (in general the root of ln q = 3g_d·ln(ln q + 4) with
+g_d = (d + 1)e_d + 2d, e_d = (2/3)(4^(d−1) − 1)), and let ℓ ≤ q^a′ for an integer 0 ≤ a′ ≤ log₂ q. Let H ≥ 1 bound
+the absolute values of the lower coefficients, m ≥ (dH)², w the number of base-q digits of P(m), R_P(k) the number
+of residues x modulo q − 1 with P(x) ≡ k, and U_w the law of the sum of w independent uniform digits. Let
+0 ≤ C ≤ 0.33·√(ln w) and |k − w(q − 1)/2| ≤ C·q·√w, and assume w ≥ q, or W_low ≤ w < q with (C + 1)D/√w ≤ 10⁻³. Then
+
+  #{0 ≤ n < m : s_q(P(n)) = k} = m·R_P(k)·U_w(k)·(1 + η)(1 + ϑ),
+  |ϑ| ≤ 25(C + 1)D/√w + 0.43·w^(−1/3) + 1.48·q^(−1/2)·w^(−0.0465),  |η| ≤ (q − 1)/m,
+
+and the count is 0 when R_P(k) = 0. **For fixed q and P the error tends to 0 as m → ∞.** For a prime power q,
+D ≤ (1.9g_d + 6.7)·ln w for w ≥ q; for cubes (d = 3, a′ = 0) D = 228 for w ≤ q and D ≤ 67.6·log_q w + 190.1 beyond,
+against 1874 and 563·log_q w + 1563 in the section below, whose statement this one contains. For a general base
+D is replaced by D + ⌈λ_q·K₁⌉ − K₁, where λ_q is the largest of ln q/(v_p(q)·ln p) over the primes p dividing q
+(1 for a prime power, at most log₂ q) and K₁ is a parameter of the proof (61 for cubes with w ≤ q): for cubes
+228 becomes 167 + ⌈61·λ_q⌉, which is 370 for q a power of ten.
+
+- **Where the proof is.** `C10U/PROOF.md` (15,400 words, 2026-12-11) proves the theorem from scratch in one
+  document: Theorem A (the inverse theorem for the top coefficient), Theorem B (an interval of n), Theorem C (the
+  statement above; its remark shows that the cap a′ ≤ log₂ q may be replaced by w ≥ max(q, 2^a′)). It cites nothing
+  but a list of classical facts in its appendix; the seven earlier files (`C10/`, `C10S/`, `C10S3/`, `C10D/`) are
+  its history. `check.py` beside it re-verifies every exact identity at toy size and every numerical inequality at
+  its extreme parameters.
+- **In Lean (2026-12-11): Theorem A, the inverse theorem for the top coefficient.** `LEANC/weyl-top/` (Lake package
+  `WeylTop`, Lean v4.36.0, Mathlib v4.36.0, about 1,000 lines): `theorem WeylTop.top_coefficient_inverse` is the
+  statement in bold under "The two observations" below, for every d ≥ 1, with the exponents (a_d, e_d, c_d, f_d)
+  defined by the written recursion; also the closed forms 3e_d = 2(4^(d−1) − 1) and f_d = (d − 1)e_d + 2d, the
+  table for d ≤ 6, and the four inequalities the application uses. No `sorry`; axioms `propext`,
+  `Classical.choice`, `Quot.sound`. An agent that did not write it rebuilt it from the sources and compared the
+  Lean statements clause by clause with the written ones: equivalent, nothing weakened, nothing vacuous
+  (`LEANC/weyl-top/AUDIT.md`). Van der Corput's inequality for finite sums and the Vinogradov-type counting lemma
+  are not in Mathlib and are proved there. **Theorems B and C (the digit-sum statement itself) are not in Lean;**
+  their formalisation is in progress (`LEANC/README.md`).
+- **What is new against the cube theorem below.** Every degree and every integer polynomial: no condition on the
+  common factors of ℓ with q or q − 1, none on the lower coefficients, no monotonicity. For cubes the base threshold
+  falls from e^10812 to e^946.
+- **The two observations behind it.** (1) The polynomial enters the cube proof in one lemma only, the one that
+  turns a large exponential sum Σ e(α·P(n)) into "α is close to a rational with a small denominator"; everything
+  on the digit side never sees P. (2) That lemma needs only the top coefficient, while the constants it had
+  carried (78 and 232) were those of the second coefficient. For the top coefficient alone there is a two-step
+  induction on the degree: **if |Σ_{m<M} e(P(m))| ≥ δM for a real polynomial of degree ≤ d with coefficient γ_d at
+  m^d, then some 1 ≤ Q ≤ 2^(a_d)·δ^(−e_d) has ‖Qγ_d‖ ≤ 2^(c_d)·δ^(−f_d)·M^(−d)**, with (a, e, c, f) = (6, 2, 16, 6),
+  (31, 10, 74, 26), (129, 42, 403, 134) for d = 2, 3, 4 and f_d = (d − 1)e_d + 2d (difference once, pigeonhole the
+  denominator, a Vinogradov-type lemma; Dirichlet's lemma when M is small). No divisor bound enters. **This
+  statement is known without explicit exponents:** it is Exercise 21 of T. Tao's notes *Equidistribution of
+  polynomial sequences in tori* (2010; *Higher order Fourier analysis* §1.1), proved there by the same route, and
+  Green–Tao (2012) control all coefficients; the classical versions with explicit exponents carry N^ε losses. What
+  is done here is every constant and exponent, for every M and δ, which the application needs
+  (`L7/2026-12-11.md`).
+- **What it answers, with the qualifications a careful statement needs.** Problem 2 of Drmota, Mauduit and Rivat
+  (2011), quoted in the next section, for: integer bases q ≥ B₀(d); P ∈ ℤ[X] (integer-valued polynomials with
+  rational coefficients are not covered: their residue law is different); k in the central window
+  |k − c_w| ≤ 0.33·q·√(w·ln w); all sufficiently large m, effectively. Their own threshold exp(67d³(log d)²)
+  (e^2183 at d = 3) bounds a different assertion, so a smaller number here is no contradiction; for large d ours
+  grows like exp(c·d·4^d) and is far above theirs.
+- **What it does not.** Bases below B₀(d); tails outside the window; integer-valued rational
+  polynomials; the count of digit vectors (conjecture 5), of which this is the one-dimensional analogue.
+- **How it was checked.** The program director read it line by line (the induction against a derivation made
+  before the prover's; every changed inequality recomputed). An outside model as hostile referee: the induction
+  "correct", two numerical arguments repaired, the audit of what the cube proofs use "correct for the imported
+  analytic steps". An independent agent that saw only the proofs re-derived the induction before reading it,
+  listed every place where the three cube proofs use the cube or the size of a constant ("no place is missed"),
+  and ran exact toy-scale experiments with adversarial polynomials (q·X³, (q − 1)X² + 1, non-monotone ones). Both
+  found the same slip (one hypothesis of the abstract form), now repaired; the first version is kept. A sampling
+  probe at bases 6–27 shows the main term's shape for nine polynomials of degrees 2–5 (`C10D/SKETCH.md`).
+  **The unified document was then read four ways** (2026-12-11): by the director line by line; by two independent
+  agents who were allowed to open only that one file, one on the analytic half and one on the probabilistic half
+  and the assembly (both: no error and no gap; a handful of slips); and by the outside referee (every numbered
+  part "correct"; four sentences false as written on which nothing depended, and notation collisions, all
+  repaired; the first version is kept). Consolidating also exposed four slips in the earlier files, none
+  affecting a theorem.
+  The step from prime powers to every base (2026-12-11) changes one lemma: a rational whose denominator has only
+  primes of q is cleared by qⁱ only from i ≈ λ_q·K on, so the proof's edge must be longer. It was written by the
+  director and read by one independent agent (no error found); the changed lemma was tested exhaustively by two
+  independent programs at composite bases up to 2310.
+  **All readers were AI systems. Before any public claim this needs a human expert or a formal proof.** (Theorem A
+  has the formal proof since 2026-12-11; Theorems B and C do not.)
+
+## The digit sum of cubes in a fixed base: an answer to Problem 2 of Drmota–Mauduit–Rivat for X³ in large prime-power bases (`C10S3/PROOF-NX.md`, `PROOF-PRIMES.md`, `PROOF.md`)
+
+**Theorem (written proofs, 2026-12-08 and 2026-12-09; not in Lean; no human has read them).** Let q be a prime
+power with q ≥ B₀ = e^10812.159… ≈ 10^4695.66 (for q = 2ᵏ: k ≥ 15599). Let m ≥ 1, let w be the number of base-q digits
+of m³, s_q(n³) the sum of the base-q digits of n³, R(k) the number of cube roots of k modulo q − 1, and U_w the law
+of the sum of w independent uniform digits. Let 0 ≤ C ≤ 0.33·√(ln w) and |k − w(q − 1)/2| ≤ C·q·√w, and assume w ≥ q,
+or W_low(1, q) ≤ w < q with 1874(C + 1)/√w ≤ 10⁻³ (W_low(1, q) = 3748 + 471·⌈88.4·log₂ q⌉). Then
+
+  #{1 ≤ n ≤ m : s_q(n³) = k} = m·R(k)·U_w(k)·(1 + η)(1 + ϑ),
+  |ϑ| ≤ 25(C + 1)D/√w + 0.43·w^(−1/3) + 1.48·q^(−1/2)·w^(−0.0465),  |η| < q^((4−w)/3),
+
+with D = 1874 for w ≤ q and D ≤ 563·log_q w + 1563 beyond; and the count is 0 when k is not a cube residue modulo
+q − 1. **For a fixed base q the error tends to 0 as m → ∞.** (U_w(k)·σ_w·√(2π) = e^(−(k−c_w)²/(2σ_w²)) + r with
+|r| ≤ 0.21/w, c_w = w(q − 1)/2, σ_w² = w(q² − 1)/12.) The same holds for sub-intervals of length at least m/q.
+
+- **What it answers.** Drmota, Mauduit and Rivat, *The sum-of-digits function of polynomial sequences* (J. London
+  Math. Soc. 84 (2011)), prove Σ_{n<x} e(α·s_q(P(n))) ≪ x^(1−σ) for a prime q ≥ q₀(d) not dividing the leading
+  coefficient, with a constant that depends on α, and state: "Problem 2. For any integer valued polynomial P of
+  degree d and for any integer k close to ((q − 1)/2)·d·log_q x, give the number of integers n ≤ x such that
+  s_q(P(n)) = k. […] as the estimate (2.1) is not uniform in α Problem 2 remains open for d ≥ 3." The theorem above
+  is that count for P = X³ in the stated bases (their centre differs from ours by at most (q − 1)/2).
+- **What it does not.** (Since 2026-12-10 the section above covers other polynomials and bases down to e^946.)
+  Bases below that; bases that are not prime powers; values of k outside the central window.
+- **Is it new?** A literature search on 2026-12-09 (their preprint read in full; the list of 52 citing papers;
+  arXiv to August 2026; `L7/2026-12-09-dmr-problem2.md`) found no local limit theorem for s_q(P(n)), deg P ≥ 3, in
+  any base, and no bound uniform in α; the nearest is Spiegelhofer's result on the parity of the binary digit sum
+  of cubes (2023). The outside referee knew of none. **That is a negative search, not a priority determination.**
+- **Why it works in a large fixed base.** The Fourier transform of e(θ·digit sum) has L¹ norm N^(3·ln(ln q + 4)/ln q),
+  a small power of N when q is large; the proof only ever sums that mass over arcs, where an inverse theorem for
+  cubic Weyl sums (known, Green–Tao 2012; proved here with explicit constants) confines the frequencies; a single
+  condition on the base, 1164·ln(ln q + 4) ≤ ln q, makes the arcs' mass lose against the saving, uniformly in θ. The
+  parameter A of Theorem S₃ may be taken as log_q w, which is how the fixed base is reached.
+- **The chain of proofs and how each link was checked.** (1) the conjecture-10 proof (inverse theorem, arc mass);
+  (2) Theorem S₃ (n with w-digit cubes, q = 2ᵏ, w ≤ q^A); (3) prime-power bases and the fixed-base corollary; (4) all
+  n ≤ m. Links 1–3 were each read by the program director, by an outside model as a hostile referee, and by an
+  independent agent with experiments that could have falsified single steps; link 4 by the director and an
+  independent agent (its route was the referee's suggestion). Repairs so far were of roundings and justifications,
+  never of a statement. **All readers were AI systems. Before any public claim this needs a human expert or a
+  formal proof.**
+
+## The digit sum of cubes alone, in bases as small as a power of log N (`C10S3/PROOF.md`)
+
+**Theorem S₃ (proved in writing, 2026-12-08; not in Lean).** Let b = 2ᵏ with k ≥ 15599, let A ≥ 1, and let n be
+uniform on the integers whose cube has exactly w base-b digits, with W_low(A, k) ≤ w ≤ b^A (W_low(1, k) ≈ 41,636·k).
+Let s₃(n) be the sum of the base-b digits of n³, ν(s) = P(n³ ≡ s mod b − 1), and U_w the law of the sum of w
+independent uniform digits. For every integer s within C·b·√w of w(b − 1)/2, C ≤ 0.33·√(ln w):
+
+  P(s₃(n) = s) = (b − 1)·ν(s)·U_w(s)·(1 + ϑ),  |ϑ| ≤ 25(C + 1)D/√w + 0.43·w^(−1/3) + 1.48·b^(−1/2)
+
+if s is a cube residue modulo b − 1 (D = 1874 for A = 1; it needs (C + 1)D/√w ≤ 10⁻³), and P(s₃(n) = s) = 0 if it is
+not.
+
+- **The range of bases.** With N = b^(w/3): every b = 2ᵏ with max(2^15599, (3 ln N)^(1/A)) ≤ b ≤ 2^√(3·log₂ N/c₃(A)),
+  c₃(1) = 45855.4. So the base may be as small as an arbitrarily small power of log N, and as large as
+  exp(c·√(log N)).
+- **What it is.** The local limit theorem for the digit sum of cubes, on an interval of n, in a growing base. In a
+  fixed base it is listed as open (Drmota, Mauduit and Rivat 2011, for polynomials of degree at least 3); this
+  section's range (w ≤ b^A with A fixed) is for growing bases; the fixed-base reading and prime-power bases are in
+  the section above (added 2026-12-09).
+- **The structure.** The digit sum is ≡ n³ modulo b − 1, so its law lives on the cube residues modulo b − 1, and
+  (b − 1)ν(s) is the number of cube roots of s (to within 2b^(1−w/3)).
+- **Proof.** The conjecture-10 machinery with the test function e(θd), n on an interval. The characteristic
+  function is not periodic here; the model is a sum over J of b − 1 terms, the J-th carrying the character
+  e(J·n³/(b − 1)), and its inversion is exact. For each frequency at most one J matters (a dichotomy for rationals
+  against the fixed points J/(b − 1) of x ↦ bx), and the other b − 2 model terms are bounded by a Dirichlet kernel.
+  **The number of digits decouples from the base** because the Fourier mass is only ever summed over arcs, never
+  over all frequencies; that is what gives w up to b^A. The threshold k ≥ 15599 is again the L¹ condition and does
+  not depend on A.
+- **Not proved.** w below W_low (about 4·10⁴·log₂ b digits for A = 1): there the written argument stops; no claim
+  either way. Bases that are not powers of two.
+- **How it was checked.** As the others: the program director's line-by-line reading; an outside model as a
+  hostile referee (every lemma correct; two constants rounded in the unsafe direction, repaired, no statement
+  changed); a separate agent that saw only the three proofs and ran experiments that could have falsified single
+  steps (no error found). Sampling at b = 32, 64, 128 with 30 to 480 digits: the distance between the sample and
+  the predicted law halves when the number of digits is multiplied by 4 (0.084, 0.042, 0.025 at b = 64), against
+  0.86 for a model without the cube-residue factor. **It rests on the conjecture-10 proof's inverse theorem (a
+  known result without explicit constants); it is not formalised and no human has read it.**
+
+## Conjecture 9 holds: 2,349 pandigital cubes against 2,338.16 (`CUBE/`)
+
+P₃(27) + P₃(28) + P₃(30) = 97 + 1,743 + 509 = 2,349, a ratio of 1.005 to E₃, inside the window [0.9, 1.1]. So
+`Niceness.conj9` is true. The 27 % shortfall at bases 10 to 24 does not continue.
+
+| base | candidates N(b) | pandigital cubes | E₃(b) | ratio | one-repeat near misses |
+|---|---|---|---|---|---|
+| 26 (check) | 242,819,386,475 | 369 | 384.32 | 0.960 | 382 |
+| 27 | 195,528,140,641 | 97 | 112.03 | 0.866 | 125 |
+| 28 | 7,181,322,244,728 | 1,743 | 1,728.83 | 1.008 | 1,792 |
+| 30 | 13,808,714,635,451 | 509 | 497.29 | 1.024 | 491 |
+| 27 + 28 + 30 | | **2,349** | **2,338.16** | **1.005** | 2,408 |
+
+- **A band fixed before the count** called the result on the model if the total fell in 2,241 to 2,435 (2σ) and
+  a real deficit below 2,193. It is on the model; the 95 % interval for the ratio is 0.96 to 1.05.
+- **Near misses.** A cube with one repeated digit and the right digit sum repeats 0 and misses b−1, or the
+  reverse. The two kinds are not equally likely: 1,303 repeat b−1 against 1,105 that repeat 0, because zeros are
+  scarce among a cube's low digits. A class model with the true low three digits predicts 1,274.8 and 1,074.0.
+- **Hits per one-repeat near miss** are 0.975 against the model's 0.995. In the cube setting the last repeat is
+  repaired at the fair rate, a data point for conjecture 1.
+
+**How it was checked.** The counter (`CUBE/src/pcube.c`) was written without reading `pandigital_cubes.c`. It
+reproduces the published base 24 (18 hits, 27 one-repeat) and base 26 (369), and E₃ to the last digit. It agrees
+with a separate Python reference on 25 windows. Every one of the 5,508 listed hits and near misses
+(`CUBE/runs/hits_b*.txt`: n, then 0 hit, 1 repeats 0, 2 repeats b−1) was re-verified with exact integers.
+
+## Conjecture 8 holds, and the last step is the only one off the model (`C8/`)
+
+Q₁(26) = 3,651 and Q₁(30) = 50,820, so m(m−1)Q₀/(4Q₁) is 0.972 at base 26 and 0.895 at base 30, with 0.971 at
+base 24. All three are inside [1/2, 2], so `Niceness.conj8` is true. The published Q₀ = 91 and 866 were
+reproduced.
+
+| level j | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| Q_j(26) | 91 | 3,651 | 25,944 | 53,086 | 35,740 | 7,370 | 350 | |
+| Q_j(30) | 866 | 50,820 | 512,228 | 1,626,807 | 1,897,900 | 823,089 | 118,028 | 3,797 |
+| Q_j(30), predicted before the count | 926.9 | 50,667 | 513,542 | 1,628,876 | 1,899,745 | 826,206 | 118,696 | 3,755 |
+| counted ÷ predicted | 0.934 | 1.003 | 0.997 | 0.999 | 0.999 | 0.996 | 0.994 | 1.011 |
+
+- **Fair labels alone are 15 % off.** They predict 5,887,409 pair-balanced roots at base 30; the count is
+  5,033,535. Every step ratio Q_(j−1)/Q_j from j = 2 to 7 is 0.95 to 0.97 of the fair value R_j, not 1.
+- **An edge model fixes that** (`C8/model/`). Take the true joint law of the low three digits of n and n²,
+  and of their leading three digits; treat the rest as uniform; multiply by b−1 for the digit-sum class. Frozen
+  with a checksum before the base-30 count, it predicted the total to 0.18 % and every level from 1 to 7 within
+  0.6 %. With one leading digit instead of three the model is 0.9 % off at base 30 and 1.6 % off at base 26.
+- **The last step is 2.1σ low.** The model puts Q₀/Q₁ at 0.960 of the fair value; the count gives 0.895 ± 0.031.
+  The whole gap is Q₀(30) = 866 against 926.9. The conjectures repository's D1 report shows the same shortfall at this base and none when
+  all bases are pooled.
+- **For conjecture 1:** no penalty for completing the last pair is supported, about 6 % cannot be excluded, and
+  nothing near the fourfold allowance appears in this setting. Base 32, with 3.4 × 10¹⁴ candidates and about
+  1,400 expected exact hits, would decide a penalty of a few percent.
+
+**How it was checked.** The counter was written without reading `pair_counts.cpp`. It reproduces (Q₀, Q₁) at
+bases 12, 14, 18, 20 and 24 and the 7,617,937,806 sieve-passing roots at base 24. Candidate totals equal the
+exact counts, 68,478,897,012 and 33,288,397,862,502. All 55,428 level-0 and level-1 roots were re-verified with
+exact integers (`C8/runs/`).
+
+## Conjecture 12: checked in every base up to 100,000 (`C12/`)
+
+**Result (a computation, not a proof for every base).** In every base b ≤ 100,000 the only nice root made of u
+copies of a followed by v copies of c is 69 in base 10. Known before: bases ≤ 256, and 512 (D. Zelenskii).
+
+**The reduction that makes it cheap.** Write m = b − 1 and L = u + v.
+
+1. *Low end, exact.* n ≡ c(bᵛ − 1)/m (mod bᵛ), so the low v digits of n² and n³ depend on (c, v) only: they are
+   the carry sequences with coefficients c²(j + 1) and c³·C(j + 2, 2). Let J(c) be the largest v for which those
+   2v digits are distinct.
+2. *High end, forced.* n/bᴸ = a/m − δ with |δ| ≤ b⁻ᵘ, and bᵏ(a/m)² is at distance at least 1/m² from the integers,
+   so the first u − 3 digits of n² are those of (a/m)²; in the same way the first u − 4 digits of n³ are those of
+   (a/m)³. Let K(a) be the largest u for which these are distinct.
+3. A nice root needs v ≤ J(c) and u ≤ K(a), hence J(c) + K(a) ≥ L. Both are properties of a single digit and cost
+   about b^1.5 steps per base in all.
+
+**What the run shows.**
+
+- 30,157 words pass both ends and the digit-sum congruence and get an exact check, 144 of them above base 400,
+  the last at b = 99,532. None is nice except 69.
+- **Short runs are not where the difficulty is.** When one run is short the other is long, and a long run fails
+  at its own end. For a typical digit J and K are of order √b.
+- **The hard digits are those whose cube is nearly a simple fraction of m.** The extreme case is c³ ≡ −8 (mod m),
+  for example c = b − 3: in 439 of the 6,400 bases between 1,000 and 9,000 (all of them with b ≡ 1 mod 4)
+  J(b − 3) equals (b − 1)/8 − 2 or (b − 1)/8 − 2.5, which is 0.625·L, and K behaves the same. Also seen: c³ ≡ ±9
+  and 2c³ ≡ −27. In 2.5 % of the bases from 30,000 to 100,000 (6.6 % from 1,000 to 3,000) a pair a ≠ c of such
+  digits passes both ends (J + K up to 1.25·L); the digit-sum congruence removes most of them and the rest fall
+  only to the full check. So a proof for every base has to treat these families through the middle digits or a
+  collision between the two ends; two lemmas about single digits are not enough.
+
+**How it was checked.** The fast program (C, exact integer recurrences, 21 minutes on an Apple M4) agrees with a
+slow big-integer version on all 64,320 values of J at bases ≤ 400, and its candidates contain the slow version's
+survivors in every one of those bases. An independent second implementation reproduces max J, max K and the
+candidate list exactly at 27 bases between 454 and 99,532 (5 chosen, 22 random). Every candidate was checked for
+niceness by two independent programs. Not verified: at the other bases above 400 the candidate enumeration has
+one implementation.
+
+## Conjecture 4 cannot deliver the payoff its text claims
+
+Even with δ = 1, the algorithm must write down about 10^32 pairs at base 100, because a pair passes on at most
+5s = 2.5L forced digits, half the alphabet. That is more than the overlap join of the nice-number search (two digit trees whose lists
+overlap; cost table of 2026-11-29) needs. The claims that δ near 1 reaches the meet-in-the-middle line and makes base 100 searchable count only the
+M^(2−δ) term.
+
+| base | M = b^(L/2) | Z, pairs passing the conjecture's test | ideal clash-free join (the search's cost table of 2026-11-29), per expected nice number | the search's overlap join (same table) |
+|---|---|---|---|---|
+| 64 | 10^11.7 | 10^18.1, or 10^21.1 per expected nice number | 10^19.5 | 10^21.7 |
+| 100 | 10^20.0 | 10^32.3, or 10^33.5 per expected nice number | 10^30.9 | 10^34.7 |
+| 120 | 10^25.0 | 10^40.5 | about 10^36.5 | 10^41.6 |
+
+- **Why the overlap join wins:** its two lists overlap, so a pair is certified on 4(L − t) digits, not 2.5L. To
+  bring Z down to M the pass test would have to force about 0.8b digits, which is conjecture 2 again.
+- **Lean note 3 makes Z larger still:** window digits may repeat among themselves, so more pairs pass.
+- **A reason the general-list form is hard.** For arbitrary lists X and Y, listing the pairs with frac(xy/B) in
+  an interval of length about M^(−2) is at least as hard as reporting point–line incidences on integer data
+  (Hopcroft's problem). Encode a point (u, v) as x = [u] + [v]R + R² and a line au + bv + c = 0 as
+  y = [hc] + [hb]R + [ha]R², with p a prime above max(3H², 2M²), R = p³, B = pR² and h random in F_p*. Then
+  ⌊xy/R²⌋ mod p = h(au + bv + c) mod p: every incidence passes, and a non-incidence passes with probability at
+  most M^(−2).
+- **What that implies:** an exponent δ above 2/3 for arbitrary lists would beat the n^(4/3) bound for Hopcroft's
+  problem. A join through the middle has to use what the lists are (digit trees with certificates), not treat
+  them as arbitrary.
+- **Limits:** the reduction is for an interval test on the middle of a product, with B polynomially larger than M
+  and a sparse interval. It is not a statement about `conj4` itself.
+
+**How it was checked.** The Z column is arithmetic on the conjecture's own definition and the random-digit model
+(`CUBE/conj4_accounting.py`). The reduction's identity was verified by hand and on 8,919 random instances with
+exact integers (`ADVISOR/check_hopcroft_reduction.py`); all 673 incidences passed.
+
+## The Lean statements: `conj7` is proved, `conj6` and `conj10` follow from written proofs, `conj8` and `conj9` are true, none was found mis-stated
+
+The statements were read at commit `7eb2feab`, not built. The definitions behind `conj7`, `conj8` and `conj9` are
+the objects proved about or counted above.
+
+- **`conj7`** is proved in Lean (above) with c₀ = 100 and C = 1024; the written proof gives c₀ = 2 and C = 87. With
+  c₀ = 1 it would fail at b = 3. At b = 2 `splits` is empty, `splitFourier` is 0 and the hypothesis never holds.
+- **`conj6`** follows from the written theorem above (θ = 0.635; `I b` is the cut range with `rootBound b 2 3` = L,
+  and every n with the right total length is below b^L; only digits below each length are counted). This was
+  checked by reading the definitions, not in Lean. `conj6constructive` is open.
+- **`conj10`** is the written theorem above verbatim (c = 0.79, B = 2^36369): `b * (b − 1) / 2` is divisible by b − 1
+  for even b, so `A b` is the set of n in `I b` with (b − 1) | n² + n³, and `lowHalfCount` is the number of digits
+  of both powers below `b / 2` = 2^(k−1). Checked by reading the definitions, not in Lean.
+- **`conj8`** holds: (Q₀, Q₁) = (60, 2,040), (91, 3,651) and (866, 50,820) under `Q b 1 2 j`, giving `ratio8` =
+  0.971, 0.972, 0.895.
+- **`conj9`** holds: `P3 27 + P3 28 + P3 30` = 2,349 and `E3 27 + E3 28 + E3 30` = 2,338.16. Our independent E₃
+  values equal the conjectures page's: 384.32, 112.03, 1,728.83, 497.29.
+- **No mis-statement found** in any of the twelve by reading. The counters used here agree with `Checks.lean`
+  where they overlap: (Q₀, Q₁) = (0, 9) at bases 12 and 14.
+- **Lean proofs of 8 and 9.** The counts behind them run over 3.3 × 10¹³ and 2.1 × 10¹³ candidates, far beyond
+  `native_decide`; we see no route to a kernel-checked proof of them.
+
+The Lean package is `LEAN7/pkg/` (`lake exe cache get && lake build` prints the statement and the axioms). A second
+package, `LEANC/weyl-top/`, proves Theorem A of the digit-sum proof (`lake exe cache get && lake build`, then
+`lake env lean Check.lean` for the axioms). The
+full record of each experiment is in `EXPERIMENTS.md` (entries CUBE.0, CUBE.1, C7.1, C8.0, C8.1, LEAN7.1, C6.1, C10.0, C10.1, C12.0, C12.1).
+Conjecture 12: `C12/SKETCH.md` (the reduction), `halfblock.c`, `NOTES.md`, `verify_director.py`.

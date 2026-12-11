@@ -1,0 +1,71 @@
+# LEANC: Lean proofs of the digit-sum theorem (opened 2026-12-11 15:57 UTC)
+
+**Authority (the project owner, 2026-12-11, verbatim in `DECIDED.md`):** "Please proceed with the three items you outlined:
+Theorem A, followed by C with cruder numbers, then another package with C as-written. […] Work on this continually
+until all three are complete. You may use a subagent if you think it would be beneficial".
+
+**The mathematics** is `C10U/PROOF.md` (one self-contained written proof; Theorems A, B, C). Its section
+numbers are used below.
+
+## The three packages (Lean v4.36.0, Mathlib v4.36.0: the versions cached on eventeo)
+
+| package | directory | main statements | depends on |
+|---|---|---|---|
+| **A** `WeylTop` | `LEANC/weyl-top/` | Theorem A (§0.2, §1): the exponents by the recursion, the inverse theorem for the top coefficient, the closed forms, the table for d ≤ 6, the four properties for d ≥ 2 | Mathlib |
+| **C-crude** `DigitSumCrude` | `LEANC/digitsum-crude/` | a generic form of Theorems B and C with abstract constants and a list of hypotheses on them (library `DigitSumCore`), and Theorem C with constants chosen for ease (`LEANC/BLUEPRINT.md` says which) | Mathlib, A |
+| **C-exact** `DigitSumExact` | `LEANC/digitsum-exact/` | Theorems B and C exactly as written (§0.3, §0.4), the thresholds and tables of §11 | Mathlib, A, C-crude's core |
+
+The generic core is what makes the third package cheap: the written proof already isolates its numerical
+inequalities (Lemma 7.4 and the computations of §8, §9.3, §10.2); the core proves the theorem from them as
+hypotheses, the crude package discharges them with easy constants, the exact package with the written ones.
+If the blueprint shows this split does not work, it says so and proposes another.
+
+## Definition of done (each package)
+
+1. A Lake package with the main statements above, stated as in the written proof (the crude package: as in the
+   blueprint), on the pinned versions.
+2. `lake build` from a clean checkout succeeds; no `sorry`, no `admit`, no new `axiom`, no `native_decide`, no
+   `unsafe`, no `implemented_by`/`extern`; `#print axioms` of every main theorem shows only `propext`,
+   `Classical.choice`, `Quot.sound`.
+3. A fresh agent that did not write the proof rebuilds it from the mirrored sources on another checkout,
+   confirms item 2 by its own commands, and audits the statements: does each Lean statement say what the written
+   theorem says (quantifiers, ranges, the meaning of every defined term), with nothing weakened or vacuous?
+4. A README in the package: how to build, the outline against the written proof, the constants, what differs
+   from the written proof and why.
+5. The sources are mirrored in the directory above (no build products), which the fork's public branch
+   carries; `FINDINGS.md` and `DECISIONS.md` say what is now proved in Lean.
+
+## How it runs
+
+- **Where:** eventeo (`ssh -o BatchMode=yes eventeo`; 15 GB, 6 slow cores; no sudo; only `the home directory`);
+  toolchain under `~/.elan`; work under `~/research/leanc/`; hold file `~/research/keep-up.leanc` while the
+  program runs. Builds under `nice -n 10`. At most two formalisers build at the same time.
+- **Relay:** a formaliser works until about two thirds of its context is used, updates the package's `NOTES.md`
+  (every lemma's statement and status, Mathlib names and pitfalls, what to do next), the milestone table below
+  and the mirror, and hands back. I verify the hand-back (the build's last lines, the count of `sorry`s, the
+  axioms) myself, then start the next runner. A two-hourly task in this session restarts what has stopped.
+- **Opportunities:** every brief asks the runner to note, without pursuing them, simplifications, sharper
+  constants, generalisations and lemmas of general use that it sees; collected in `LEANC/IDEAS.md`.
+- **Rules:** no pushes to any git remote from eventeo; no contact with any service other than the Lean and
+  Mathlib download hosts and GitHub; nothing is offered to any outside project (that would be the project owner's
+  decision); times from `date -u`.
+
+## Milestones and state
+
+| id | content | state |
+|---|---|---|
+| A0 | package, the exponents, every lemma of §1 stated with `sorry`, builds | done 16:09 UTC (A-1) |
+| A1 | Lemmas 1.1–1.4 (Dirichlet from Mathlib, the Vinogradov-type lemma, van der Corput, differencing) | done 16:17 UTC (A-1) |
+| A2 | the induction step, the small-M case, Theorem A | done 16:28 UTC (A-1) |
+| A3 | Lemma 1.5: closed forms, table, the four properties; README; mirror | done 16:33 UTC (A-1): no `sorry`, clean build, axioms standard |
+| A4 | independent rebuild and statement audit | **done 16:44 UTC**: items 1–4 met, every difference from the written statements classified equivalent (`weyl-top/AUDIT.md`; logs `weyl-top/audit/`). **Package A is done.** |
+| B0 | `LEANC/BLUEPRINT.md`: the generic theorem, the crude constants, the module layout, every lemma's statement | |
+| C1… | set by the blueprint | |
+
+## Log (newest first)
+
+- 2026-12-11 16:48 UTC: **package A done** (the audit report was written at 16:44 by the file's time; its own header says 16:50, which the clock had not reached). The auditor (a fresh agent, 10 minutes) rebuilt the mirror in its own checkout (exit 0, no Mathlib file compiled, no `sorry` warning), found no forbidden construct, printed the three standard axioms for the five main statements, proved that `expo` equals the written recursion for every d ≥ 1 (truncated subtraction, ceiling division, `Nat.clog`), compared each statement clause by clause (all equivalent), and gave an instance with content at d = 2 (γ₂ = 1/4, M = 4000, δ = 0.7: the theorem forces 4 | Q; I re-derived it by hand). Not in the package, as its README says: the side remarks of Lemma 1.5. `FINDINGS.md` say Theorem A is in Lean; `DECISIONS.md` updated. Disk on eventeo: each checkout carries 7.4 GB of Mathlib; I removed the `.lake` of this audit's checkout and of the finished LEAN7 director check (sources kept): 33 GB free.
+- 2026-12-11 16:35 UTC: hand-back of A-1 verified by me on eventeo (nine commits, 986 lines with `Check.lean`; no forbidden word; `lake env lean Check.lean` prints the three standard axioms for the five main statements; the statement of `top_coefficient_inverse` is the brief's, with `expA…expF` for the exponents; the table is proved by `decide`). 33 minutes of one agent against my estimate of one to two days. A4 (independent rebuild and statement audit, `BRIEF-AUDIT.md`) commissioned from a fresh agent.
+- 2026-12-11 16:34 UTC: runner A-1: package A complete (A0–A3), 974 lines in five modules, no `sorry`, clean `lake build`, `#print axioms` = propext/Classical.choice/Quot.sound for Theorem A and Lemma 1.5; mirrored to `weyl-top/`; A4 open.
+- 2026-12-11 16:10 UTC: formaliser A-1 and the blueprint designer running since 16:03; at 16:09 package A's skeleton was five files, 362 lines. Brief for the independent rebuild and statement audit written ahead (`BRIEF-AUDIT.md`). The daily routine's prompt carries the program.
+- 2026-12-11 15:57 UTC: opened; brief for A (`BRIEF-A.md`), brief for the blueprint (`BRIEF-BLUEPRINT.md`).
