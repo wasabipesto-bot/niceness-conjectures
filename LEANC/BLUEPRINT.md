@@ -963,3 +963,288 @@ c₁ := 2g(L₂ + 1), c₂ := a′ + 6. `tendsto_pow_const_div_const_pow_of_one_
 there is w₀ with 10¹²D_cr² ≤ w and 4·10⁵D_cr/√w ≤ ε for all w ≥ w₀. And w → ∞ with m: P(m) ≥ ℓm^d/2 ≥ m
 (`poly_size`) and `Nat.lt_digits_length_iff`. State: `∀ ε > 0, ∃ m₀, ∀ m ≥ m₀, ∀ w, w = (digits b P(m)).length →
 10^12 * D^2 ≤ w ∧ 4*10^5*D/√w ≤ ε ∧ (b-1)/m ≤ ε`.
+
+## 6. The exact package: how it uses the core, and its numerical inequalities
+
+### 6.1 Instantiating the core
+
+`exact_coreHyp`: for `p := params d b a' κ₀ A` under `HypB`, the instance is `CoreHyp b w p.D a e c f a' κ₀ p.K₁
+p.K₂ ⌈lam b * p.K₁⌉₊ (b^p.m₀) (Real.log b + 4) (fun j => b^p.m₀ * 2^j) Es` with (a, e, c, f) = expo d. Fields:
+`hb` from N2; `hG` trivial; `hQ`, `hV` = item 1; `hD`, `hLamD` = item 5; `hLam` = `stabIndex_lam`; `hp`, `hs` =
+items 2, 4; `hw` = item 4; `hsmall` = D4 (exact summation) with `G_pow_le` (k = 3, (K)). Then
+`Eadd_le : Es + Ebig … ≤ 2·b^(−1.2A−3/2)`: Es ≤ 6.82·b^(1+(3+2a′+κ₀)/(3g)−2m₀/3) ≤ 6.82·b^(−1.2A−5/3+1/g) ≤
+b^(−1.2A−3/2) (item 7, N10); Ebig ≤ 2·b^((g·m₀+2a′+κ₀+2)/(3g))·3·b^(−Y) = 6·b^(−1.2A−2) ≤ b^(−1.2A−3/2) (items 2,
+6, 8, N11, N14). The three terms of the bracket of `Ebig` are ≤ b^(−Y) exactly as in PROOF "Each term of η′",
+with ρ = 24/25. Theorem B (i) is then `core_B` with the pair of `edge_pair` (Lemma 8.2: (Hi − Lo)/Lo = ε(b, w, s)
+identically, after division by e^(−u)); (iii) is `core_rel` with mlow := 1.36·b⁻¹w^(−1.1535) (`main_lower`).
+Lemma 8.2's interval: for 0 ≤ v ≤ 2X, y := y₀ + X − v has y₀² − 2|y₀|X ≤ y² ≤ y₀² + 2|y₀|X + X² (as written).
+
+Only the **final** constants of Theorems B and C are fixed by the statements; every intermediate rounded
+value of §7.3, §9.3, §9.4, §10.2 may be replaced by a cruder one that still gives the final constant. The list
+below uses that freedom and says so.
+
+### 6.2 The inequalities, with the cheapest strategy
+
+Cost: c = cheap (a few lines of `norm_num`/`linarith`), m = moderate (10–40 lines, `Real.rpow` or several steps),
+E = expensive.
+
+| id | inequality | where | strategy | cost |
+|---|---|---|---|---|
+| N1 | e^(151/30) < 155 (so φ₁₀(151) < 0, x₀(g) > 151) | 7.4 (a) | e^5 = (e¹)⁵ (`Real.exp_one_pow`), `Real.exp_one_lt_d9`; e^(1/30) ≤ 30/29 from `Real.one_sub_le_exp_neg`; `norm_num` | c |
+| N2 | ln b > 151 ⟹ 2^151 ≤ b; then 8 ≤ b, 36 ≤ b, 7^15 ≤ b, b² ≥ 6.1·10⁷ in ℕ | 7.4 (b) | b = exp(ln b) ≥ (exp 1)^151 ≥ 2^151 (`Real.add_one_le_exp`); the rest `norm_num` in ℕ. Replaces "12 ≤ b^(1/2), 13.62 ≤ b^(1/15), b² − 1 ≥ 10^131" | c |
+| N3 | (K): 3g·ln(ln b + 4) ≤ ln b ⟹ (ln b + 4)^(3g) ≤ b | 7.4 (b) | `Real.log_pow`, `Real.log_le_log_iff`, `Real.exp_log` | c |
+| N4 | 2^(2a+c+4) ≤ b used directly in ℕ (2^a ≤ b, 2^(c+3) ≤ b, …); L ≥ 2a + c + 4 never needed as a real statement except in item 8 (L ≥ 1) | 7.4 (c) | `pow_le_pow_right₀` | c |
+| N5 | log_b(2π) ≤ 1 (written: ≤ 0.05; 1 suffices in item 6 because K₁ + a′ + 2 ≥ a′ + 3 ≥ a′/15 + 0.4 + 1) | 7.4 (c) 6 | `Real.pi_le_four`, `Real.logb_le_logb` | c |
+| N6 | ln(ln b + 4) ≥ 5, hence g ≤ ln b/15 | §10.2 | e⁵ < 155 as N1 | c |
+| N7 | (24/25)^17 ≤ 1/2 and (25/24)^17 ≥ 2 | 7.5 | `norm_num` | c |
+| N8 | 2^(1/3) ≤ 1.26, 2^(−2/3) ≤ 0.63, 2·1.26/(1 − 0.63) ≤ 6.82 | 7.5 small sums | cube both sides (`Real.rpow_natCast`, `← Real.rpow_mul`), 1.26³ ≥ 2, 0.63³ ≥ 1/4 | m |
+| N9 | Σ_{j<J} r^j ≤ 1/(1 − r) for 0 < r < 1 | 7.5 | `geom_sum_lt` | c |
+| N10 | 6.82 ≤ b^(1/15) ≤ b^(1/6−1/g) | 7.5 | 6.82^15 ≤ 2^151 ≤ b [bc §8]; `Real.rpow_le_rpow_of_exponent_le` (g ≥ 10) | m |
+| N11 | 6 ≤ b^(1/2) | 7.5 large sums | `Real.le_sqrt`, 36 ≤ b | c |
+| N12 | exponent arithmetic of items 6, 7 and of E_small, E_big (linear in A, a′, κ₀, m₀ after clearing 3g) | 7.4, 7.5 | `Nat.le_ceil`, `Nat.ceil_lt_add_one`, `field_simp`, `nlinarith` with g ≥ 10 | m |
+| N13 | G^n ≤ b^(n/(3g)) from (K) | 7.5 | `Real.rpow_natCast`, `Real.rpow_le_rpow`, `← Real.rpow_mul` | m |
+| N14 | (24/25)^N_ρ ≤ b^(−Y) from N_ρ ≥ c_ρ·L, c_ρ = 17Y | 7.5 (ii) | exp/log: 17·ln(25/24) ≥ ln 2 from N7 (`Real.log_pow`, `Real.log_le_log`); `Real.rpow_def_of_pos` | m |
+| N15 | ζ(2) = π²/6, ζ(4) = π⁴/90 | 8.1 (b) | `hasSum_zeta_two`, `hasSum_zeta_four` | c |
+| N16 | 0.2·(b²/(b² − 1))² ≤ 0.2001 for b ≥ 64 | 8.1 (c) | b² ≥ 4096, rational | c |
+| N17 | π²(1 − b⁻²)/24 ≥ 0.4111 for b ≥ 64 | 8.1 (d), (e) | `Real.pi_gt_d6` | c |
+| N18 | √(π/6) ≤ 0.7237; σ_N√(2π) ≤ 0.7237·b√N | 8.1 (d), §9.4 | `Real.pi_lt_d6`, `Real.sqrt_le_left` | c |
+| N19 | √π·√(aθ₀²) ≥ 1 when aθ₀² ≥ 1.6444 | 8.1 (e) | π·1.6444 ≥ 1 | c |
+| N20 | ∫_ℝ e^(−aθ²)cos(2πθy)dθ = √(π/a)e^(−π²y²/a); ∫_ℝ θ⁴e^(−aθ²)dθ = (3/4)√π·a^(−5/2) | A5 | `fourierIntegral_gaussian` (t = 2πy, real part); `integral_rpow_mul_exp_neg_mul_rpow` (p = 2, q = 4) on `Ioi 0`, doubled by evenness, `Real.Gamma_nat_add_half 2` | **E** |
+| N21 | ε_U*(N) ≤ 0.21/N for N ≥ 64 | 8.1 end | e^(0.4111N) ≥ (0.4111N)⁸/8! (`Real.pow_div_factorial_le_exp`), √N ≤ N, 2^N ≥ N³; no logarithmic derivative [bc §8] | m |
+| N22 | ∫_{1/b}^{1/2}(2bθ)^(−N)dθ ≤ 2^(−N)/(b(N − 1)) | 8.1 (d) | primitive −(2bθ)^(1−N)/(2b(N − 1)), `intervalIntegral.integral_eq_sub_of_hasDerivAt` (or `integral_zpow`) | m |
+| N23 | ∫_{θ₀}^∞ e^(−aθ²)dθ ≤ e^(−aθ₀²)/(2aθ₀) | 8.1 (e) | compare with (θ/θ₀)e^(−aθ²), primitive −e^(−aθ²)/(2a), `MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto`, `integrable_mul_exp_neg_mul_sq` | **E** |
+| N24 | D ≥ 60; λ ≤ 10⁻³ ⟹ w ≥ 10⁶D² ≥ 3.6·10⁹, w/N ≤ 1.0000000334 | §9.3 | ℕ and ℚ arithmetic | c |
+| N25 | b²/(b² − 1) ≤ 1 + 10⁻⁸ (written 10⁻¹³¹; 6·1.0000000334·(1 + 10⁻⁸) ≤ 6.0000003 still) | §9.3, §9.4 | N2 | c |
+| N26 | e^u ≤ w^0.6534001 from u ≤ 0.6534001·ln w; 6.0000003·0.1089 ≤ 0.6534001 | §9.3 | `Real.rpow_def_of_pos`, `Real.exp_le_exp` | c |
+| N27 | e^0.0121 ≤ 1.0123; e^x − 1 ≤ xe^x; 1 − e^(−x) ≤ x | §9.3 | `Real.one_sub_le_exp_neg` (e^x ≤ 1/(1 − x)); `Real.add_one_le_exp` | c |
+| N28 | w^(−0.3465999) ≤ w^(−1/3) ≤ 1/1500 for w ≥ 3.6·10⁹ (written: 0.2100001·w^(−0.3465999) ≤ 1.03·10⁻⁴; the cruder 1.41·10⁻⁴ gives denominator ≥ 0.98776 and still 25 and 0.43) | §9.3 | `Real.rpow_le_rpow_of_exponent_le`; 1500³ ≤ 3.6·10⁹, `Real.rpow_natCast` | m |
+| N29 | 12.0000006·1.0123 + 12.0062 ≤ 24.155; 24.155/0.98776 ≤ 25; 0.4200002/0.98776 ≤ 0.43 [bc §8] | §9.3 | `norm_num` | c |
+| N30 | 0.21/w ≤ 0.01·w^(−0.6534001) (from w^(1/3) ≥ 1500 ≥ 21); 0.999·0.99/0.7237 ≥ 1.36; 2/1.36 ≤ 1.48; w^(−1.1534001) ≥ w^(−1.1535) | §9.4 | N28, `norm_num` | c |
+| N31 | (b − 1)/M ≤ 10⁻³ under (ii) | §9.4 | in ℕ: M^d ≥ b^(w−κ₀−a′)/2 ≥ b^(2d) ⟹ M ≥ b² (no real exponent 6·10⁶) | c |
+| N32 | (b − 1)/M < 2·b^(1−(w−κ₀−a′)/d) | (iii) | d-th root in `Real.rpow`: `Real.rpow_natCast`, `Real.rpow_le_rpow`, 2^(1/d) ≤ 2 | m |
+| N33 | §10.2 chain: 1/ln 2 ≤ 1.4427; m₀ ≤ 1.8A + a′/g + 5.05; D₁ ≤ (1.9g + 6.7)x ≤ 2.57gx; K₁ + 2 ≤ 1.14gx; D ≤ 1.663gx² ≤ 0.111x³; c_ρ ≤ 33.48x; ⌈c_ρL⌉ ≤ 48.4x²; W_low ≤ 4x⁴ ≤ e^x; (0.33√x + 1)·0.111x³ ≤ 10⁻³·e^(x/2) for x = ln w ≥ 151 | §10.2 | `Real.log_two_gt_d9`; ceilings by `Nat.ceil_lt_add_one`; each line `nlinarith`; e^x ≥ x⁶/6!, e^(x/2) ≥ (x/2)¹²/12! (`Real.pow_div_factorial_le_exp`) instead of the monotonicity of Λ [bc §8] | **E** (long, not deep) |
+| N34 | thresholds: for d = 2, …, 6, x̄ − 0.01 < x₀(g_d) ≤ x̄ with x̄ = 151.38, 946.23, 5650.73, 32060.29, 173188.48; B₀(d) ≤ e^x̄ | §11 | ⟺ e^(x̄/(3g)) ≥ x̄ + 4 and e^((x̄−0.01)/(3g)) < x̄ + 3.99 (`phi_g_strictMono`); e^(n+r) = (e¹)^n·e^r with `Real.exp_one_gt_d9`/`Real.exp_one_lt_d9`, e^r by `Real.sum_le_exp_of_nonneg` / `Real.exp_bound'` with 14 terms. Relative margins 1.2·10⁻⁴ … 1.5·10⁻⁷ [bc §8] | **E** (ten large `norm_num`) |
+| N35 | "≈ 2^218.40" etc. | §0.4, §11 | not part of the theorems (approximations of rounded values); optional: `Real.log_two_gt_d9`, `Real.log_two_lt_d9` | c, optional |
+| N36 | tables at A = 1, a′ = 0, κ₀ = 1, prime-power b: m₀ = 6, K₁, K₂, D(1) = 60, 228, 1068, c_ρ(1), 10⁶D(1)² (d = 2, 3, 4) | §11 | `WeylTop.expo_table`, `lam_prime_pow`, `Nat.ceil_eq_iff`, `norm_num` | c |
+| N37 | b = 10^j: λ_b = log₂ 10, D(1) = 370; λ_b = L when v₂(b) = 1 | §11 | `Nat.primeFactors`, `Finset.sup'_le`, `Finset.le_sup'`; 2^202 < 10^61 < 2^203 | m |
+| N38 | W_low(1) = 7,639,836 at b = 2^1366 and 7,636,277 at b = 10^411; these are the least powers ≥ e^946.23 | §11 | c_ρ = 884/10 + 17/46 exactly; 13301/4004 < log₂ 10 < 2136/643 from 2^13301 < 10^4004, 10^643 < 2^2136 [bc §8]; 1365·ln 2 < 946.23 ≤ 1366·ln 2 by the d9 bounds; 10^410 < e^946.23 ≤ 10^411 by exp bounds as N34 | m |
+| N39 | d = 3, every A ≥ 1: D(A) ≤ 67.6A + 190.1 and the two displayed forms of the error | §11 | ceilings, `linarith` | c |
+
+Honest summary of cost: N20/N22/N23 with `U_eq_integral` are the only genuinely delicate analysis (the `LLT`
+modules, ≈ 850 lines); N33 and N34 are long and tedious but mechanical; everything else is cheap once the
+`Real.rpow` bridge lemmas of §2.10 are collected in one small file (`Exact/Rpow.lean`, ≈ 80 lines, inside
+`Defs`).
+
+## 7. Milestones
+
+**Crude package (`digitsum-crude`).**
+
+| id | content | depends on | risk |
+|---|---|---|---|
+| C0 | the package; `DigitSumCore` and `DigitSumCrude` with every definition of §2 and every statement of §3.1–3.15 with `sorry`; `lake build` passes; `Check.lean` | `Scratch/Defs.lean`, `Scratch/Try1.lean` | low |
+| C1 | `Core/Compare` and `Core/Generic` proved **from the still unproved statements** of the modules they import | C0 | **highest**: validates `CoreHyp` and every interface |
+| C2 | `Core/Arc`, `Core/Fourier`, `Core/Dist` | C0 | high (Arc) |
+| C3 | `Core/Uniform`, `Core/Model` | C0 | high (Model) |
+| C4 | `Core/Phi`, `Core/Envelope` | C0 | medium |
+| C5 | `Core/Smooth`, `Core/Transfer`, `Core/Residue`, `Core/PolySize`, rest of `Core/Basic` | C0 | medium (Smooth) |
+| U1 | `Crude/Unimodal`, `Moments`, `MaxLip`, `Flat` | C0 (statements of `Core/Uniform`, `Core/Phi`) | medium |
+| C6 | `Crude/Params` | C0 | medium |
+| C7 | `Crude/Main`: `crude_C`; no `sorry` in the package; axioms; README; mirror | all above, package A's `invTop` | low |
+| C8 | `crude_C_tendsto` | C7 | low |
+| C9 | independent rebuild and audit of the statements against §2 and §5.1 | C7 | |
+
+**Exact package (`digitsum-exact`).**
+
+| id | content | depends on | risk |
+|---|---|---|---|
+| X0 | the package; `Defs`; every statement of §3.16 with `sorry` | C0 | low |
+| X1 | `LLT.Kernel`, `LLT.Integrals`, `LLT.Main` (Lemma 8.1) | C0 (statement `U_char`) | **highest in this package** |
+| X2 | `Threshold`, `Lambda`, `Params`, `Eadd` | X0, C0 | medium |
+| X3 | `Edge`, `TheoremB` | X1, X2, C1–C5 | medium |
+| X4 | `Range`, `TheoremC` (with `theoremC_large`, `theoremC_tendsto`) | X2, X3 | medium (long) |
+| X5 | `Numbers` | X2, package A's `expo_table` | low (tedious) |
+| X6 | no `sorry`; axioms; README; mirror; independent audit | all | |
+
+**Order with two formalisers** (F1 logic, F2 analysis), riskiest first:
+1. F1: C0 (alone; nobody else starts before C0 builds).
+2. F1: C1, then C2, C3, C4, C5. F2: X0 (only `Defs` and the `LLT` statements), then **X1** (it is independent of
+   the core's proofs), with U1 inserted before X1 if the crude package is wanted first.
+3. F1: C6, C7 (crude Theorem C complete), C8. F2: finishes X1, then X2.
+4. F1: X3. F2: X4 (`Range` first: it needs only X2). Then X5 (either), C9 and X6 (fresh agents).
+
+Estimated effort in relay legs (one leg ≈ 500–700 proved lines): core ≈ 6–7, crude ≈ 2–3, exact ≈ 6–7.
+
+## 8. Risks and open choices
+
+### 8.1 Risks, most serious first
+
+1. **`Core/Compare` (C1).** The argument is long and mixes ℕ, ℤ, ℚ, ℝ, ℂ: natural subtractions (`w - 2*D`,
+   `w - 1 - i`, `K₁ + 2`), products over `range D ∪ Ico (w-D) w` and `Ico D (w-D)`, casts of rationals. Nothing
+   in it was compiled for this blueprint beyond the statements. Mitigation: it is the first milestone after the
+   skeleton, done against `sorry`'d inputs, so that a wrong interface costs one leg, not five. If a structural
+   hypothesis is missing in `CoreHyp`, add a field: both instances (§5.3, §6.1) have room.
+2. **The local limit theorem with integrals (X1).** `U_eq_integral`, N20, N22, N23 need interval integrals,
+   improper integrals, integrability side goals and the complex Gaussian Fourier transform. Mathlib has every
+   ingredient (verified names in §6.2), but this is where a runner can lose a whole leg. Mitigation: start it
+   in parallel at once; the crude package does not depend on it; D8 removes the double series.
+3. **Statement drift and silent weakening.** Twenty-odd definitions feed the final statements; a changed cast
+   or a truncated subtraction can make a hypothesis vacuous (for instance `w - 2*D` when `2D > w`, `(b:ℝ) - 1`
+   against `((b - 1 : ℕ) : ℝ)`, `Nat.clog b w` at w ≤ 1, `toNat` of a negative value). Mitigation: §2 is the
+   reference; `PolyData.range` and `hw : 2*D ≤ w` are hypotheses everywhere; the audit (C9, X6) compares with
+   §2, §5.1 and PROOF §0.3–0.4 line by line; `lam`, `x0`, `height` have their characterising lemmas.
+4. **`Core/Model` (`chiJ_expansion`, `chiMod_coeff`)**: the split of a product over positions into edge and
+   middle, and e(J·P(n)/(b − 1)) with rational x_J cast to ℝ. Medium.
+5. **`Core/Smooth`**: Mathlib's API for `Rat.den` is thin (`Rat.sub_den_dvd`, `Rat.den_dvd`, `Rat.reduced`); all
+   statements were phrased with "∃ z : ℤ, … = z" and divisibility of naturals to avoid `Rat.den` of products.
+6. **Volume of numerics in the exact package** (N33, N34): no mathematical risk; `norm_num` on 100-digit
+   rationals was not timed.
+7. **Package A's interface** (`InvTop`, `weyl`, `ee`, `distInt`, `invTop`, `expo_props`, `expE_succ`,
+   `expo_table`: names as in its skeleton of 2026-12-11 16:20 UTC). If A renames, only `Core/Transfer`,
+   `Crude/Main`, `Exact/TheoremB`, `Exact/Numbers` change.
+8. **Build time.** `import Mathlib` costs 8–35 s per file on eventeo; a clean build of ≈ 35 modules is of the
+   order of 15–25 minutes with two jobs. Build single modules while proving.
+
+### 8.2 Open choices (the director's)
+
+- **O1. The crude window.** As designed: |s − w(b−1)/2| ≤ b√w/10 (0.35 σ_w), elementary, no integral. The
+  alternative is to let the crude package wait for X1 and use Lemma 8.1; then the crude theorem has the written
+  window 0 ≤ C ≤ 0.33√(ln w) and D6 (≈ 780 lines) is not written, but the crude package is no longer
+  independent of the riskiest module. Recommendation: keep the design, and after X1 add the wide-window crude
+  statement as a corollary (`core_rel` + `edge_pair`, ≈ 150 lines) if it is wanted.
+- **O2.** Theorem A as a hypothesis of the core (chosen) or imported as a theorem (then the core is `sorry`-free
+  only when A is).
+- **O3.** `x0` by `sInf` with `x0_spec` (chosen) or by `Classical.choose` of existence and uniqueness.
+- **O4.** Whether `Numbers` proves the thresholds for d = 5, 6 (in the table of §11; two of the ten expensive
+  evaluations each) and the "≈ 2^…" approximations (N35; I would leave them out).
+- **O5.** The form of the limit statement (F8) is mine; the written sentence is informal.
+- **O6.** Constant 2 instead of 4 in the arc lemma (chosen: it is what the Lean proof gives).
+
+### 8.3 What would change the architecture
+
+(i) `compare` not provable from `CoreHyp` as stated: add fields (cheap). (ii) The narrow crude window rejected:
+move `LLT.*` into a library `DigitSumLLT` of `digitsum-crude`, delete `Crude/Unimodal … Flat`, change §5.4
+step 3 and the statement of §5.1; the core is untouched. (iii) Lemma 8.1 unformalisable in reasonable time:
+the exact Theorem B (i) cannot then be stated-and-proved as written (ε_U* is in its statement); Theorem C
+exact would still follow from any LLT with error ≤ 0.21/N in the window, but there is no cheaper source of one.
+(iv) If package A ends with different exponents or a different shape of `InvTop`: only `Transfer` and the two
+`Params` modules are touched, because the core is generic in (a, e, c, f).
+
+### 8.4 Not settled by this blueprint
+
+- No proof of `Core/Compare`, `Core/Arc`, `Core/Model`, `Core/Smooth` or of any `LLT` lemma was compiled; the
+  line counts are estimates from the paper proofs and from LEAN7 (1,518 lines for a smaller theorem).
+- Whether `norm_num` closes N34 and the 4004-digit comparisons of N38 in acceptable time.
+- The exact Lean form of `U_eq_integral` (interval integral of a real integrand, as stated, or of a complex
+  one) is left to the X1 runner.
+- `theoremC_large` and `theoremC_tendsto` are stated here in words only (F8, §3.16).
+
+## Appendix. Mathlib names that do **not** exist in v4.36.0 (tried), and pitfalls
+
+`Nat.digits_lt_base_pow_iff`, `Nat.lt_base_pow_iff_digits_le`, `Nat.digits_len` (use `Nat.digits_length_le_iff`,
+`Nat.lt_digits_length_iff`, `Nat.length_digits`); `Equiv.piFinSucc` (use `Fin.consEquiv`); `Finset.prod_sub_prod_le`,
+`norm_prod_sub_prod_le` (prove Lemma 3.5); `geom_sum_le` (use `geom_sum_lt`); `round_neg`, `abs_sub_round_le`
+(use `abs_sub_round`, `round_le`); `div_le_div_iff`; `Rat.den_mul_den_dvd`, `Rat.den_div_natCast_dvd`;
+`EulerSine.tendsto_euler_sin_prod` (it is `Real.tendsto_euler_sin_prod` / `Complex.tendsto_euler_sin_prod`);
+`integral_cexp_neg_mul_sq_add_real_mul_I` is in namespace `GaussianFourier`; `Real.log_one_sub_le`,
+`one_sub_div_pow_le_exp_neg`; `Nat.coprime_self_sub_one`; `Finset.card_le_two_iff`; `Finset.sum_range_mul`;
+`intervalIntegral.integral_finset_sum`; `MeasureTheory.integral_re`; `Finset.inner_mul_le_norm_mul_norm`
+(use `Finset.sum_mul_sq_le_sq_mul_sq`). `Finset.prod_le_prod` is the ordered-monoid version: for real factors
+use `Finset.prod_le_prod₀`, `Finset.prod_le_one₀`, `Finset.prod_nonneg`. `pow_le_pow_left`, `pow_le_pow_right`
+are `pow_le_pow_left₀`, `pow_le_pow_right₀`; `lt_of_pow_lt_pow_left₀`. From LEAN7/NOTES: `push_neg` is
+deprecated (`push Not`); `dif_pos`/`if_pos` are deprecated.
+
+## Appendix B. The final statements in Lean, verbatim from the compiled `Scratch/Defs.lean`
+
+(Inside `namespace DigitSum`, `open Finset WeylTop Polynomial`; the definitions are those of §2. The file on
+eventeo, `~/research/leanc/scratch/Scratch/Defs.lean`, compiles with 12 `sorry` warnings and no error.)
+
+```lean
+def Dcr (d b a' A : ℕ) : ℕ := 2 * gE d * (Nat.log 2 b + 2) * (a' + A + 5)
+
+theorem crude_C (d : ℕ) (hd : 2 ≤ d) (b : ℕ)
+    (hb1 : 2 ^ (2 * gE d * (2 * Nat.clog 2 (gE d) + 3)) ≤ b)
+    (hb2 : 2 ^ (2 * expA d + expC d + 4) ≤ b)
+    (P : ℤ[X]) (hdeg : P.natDegree = d) (hlead : 0 < P.leadingCoeff)
+    (hpos : ∀ n : ℕ, 0 ≤ P.eval (n : ℤ))
+    (a' : ℕ) (ha' : P.leadingCoeff ≤ (b : ℤ) ^ a')
+    (H : ℕ) (hH1 : 1 ≤ H) (hH : ∀ i < d, |P.coeff i| ≤ H)
+    (m : ℕ) (hm : (d * H) ^ 2 ≤ m) (m₁ : ℕ) (hm₁ : m₁ ≤ 1)
+    (w : ℕ) (hw : w = (Nat.digits b (P.eval (m : ℤ)).toNat).length)
+    (D : ℕ) (hD : D = Dcr d b a' (max 1 (Nat.clog b w))) (hwD : 10 ^ 12 * D ^ 2 ≤ w)
+    (s : ℤ) (hs : 25 * (2 * s - w * ((b : ℤ) - 1)) ^ 2 ≤ (b : ℤ) ^ 2 * w) :
+    let count := ((Ico m₁ (m₁ + m)).filter fun n : ℕ =>
+      ((Nat.digits b (P.eval (n : ℤ)).toNat).sum : ℤ) = s).card
+    (∃ η : ℝ, |η| ≤ ((b : ℝ) - 1) / m ∧
+        ((b : ℝ) - 1) * nu b P m₁ m s = RP b P s * (1 + η)) ∧
+    (RP b P s = 0 → count = 0) ∧
+    (RP b P s ≠ 0 → ∃ ϑ : ℝ, |ϑ| ≤ 4 * 10 ^ 5 * D / Real.sqrt w ∧
+        (count : ℝ) = m * ((b : ℝ) - 1) * nu b P m₁ m s * U b w s * (1 + ϑ))
+
+structure HypB (d b a' κ₀ w M : ℕ) (A : ℝ) (P : ℤ[X]) (m₁ : ℤ) : Prop where
+  hd : 2 ≤ d
+  hb : B0 d ≤ b
+  PD : PolyData b w d a' κ₀ P m₁ M
+  hκ : 1 ≤ κ₀ ∧ κ₀ ≤ gE d
+  hA : 1 ≤ A
+  hw : (params d b a' κ₀ A).Wlow ≤ w ∧ (w : ℝ) ≤ (b : ℝ) ^ A
+
+theorem theoremB_i {d b a' κ₀ w M : ℕ} {A : ℝ} {P : ℤ[X]} {m₁ : ℤ} (h : HypB d b a' κ₀ w M A P m₁)
+    (s : ℤ) (hpos : epsU (w - 2 * (params d b a' κ₀ A).D) * Real.exp (uB b w (params d b a' κ₀ A).D s)
+      < Real.exp (-nuM b w (params d b a' κ₀ A).D s)) :
+    |prob M (fun t => (sP b w P m₁ t : ℤ) = s) - ((b : ℝ) - 1) * nu b P m₁ M s * U b w s|
+      ≤ epsB b w (params d b a' κ₀ A).D s * (((b : ℝ) - 1) * nu b P m₁ M s * U b w s)
+        + 2 * (b : ℝ) ^ (-1.2 * A - 3 / 2)
+
+theorem theoremB_ii {d b a' κ₀ w M : ℕ} {A : ℝ} {P : ℤ[X]} {m₁ : ℤ} (h : HypB d b a' κ₀ w M A P m₁)
+    (s : ℤ) (C : ℝ) (hC0 : 0 ≤ C) (hC : C ≤ 0.33 * Real.sqrt (Real.log w))
+    (hs : |s - cen b w| ≤ C * b * Real.sqrt w)
+    (hlam : (C + 1) * (params d b a' κ₀ A).D / Real.sqrt w ≤ 1 / 1000) :
+    epsU (w - 2 * (params d b a' κ₀ A).D) * Real.exp (uB b w (params d b a' κ₀ A).D s)
+      < Real.exp (-nuM b w (params d b a' κ₀ A).D s) ∧
+    epsB b w (params d b a' κ₀ A).D s
+      ≤ 25 * ((C + 1) * (params d b a' κ₀ A).D / Real.sqrt w) + 0.43 * (w : ℝ) ^ (-(1 / 3 : ℝ))
+
+theorem theoremB_iii {d b a' κ₀ w M : ℕ} {A : ℝ} {P : ℤ[X]} {m₁ : ℤ} (h : HypB d b a' κ₀ w M A P m₁)
+    (s : ℤ) (C : ℝ) (hC0 : 0 ≤ C) (hC : C ≤ 0.33 * Real.sqrt (Real.log w))
+    (hs : |s - cen b w| ≤ C * b * Real.sqrt w)
+    (hlam : (C + 1) * (params d b a' κ₀ A).D / Real.sqrt w ≤ 1 / 1000) :
+    (RP b P s = 0 → prob M (fun t => (sP b w P m₁ t : ℤ) = s) = 0 ∧ nu b P m₁ M s = 0) ∧
+    (RP b P s ≠ 0 →
+      1.36 * (b : ℝ)⁻¹ * (w : ℝ) ^ (-1.1535 : ℝ) ≤ ((b : ℝ) - 1) * nu b P m₁ M s * U b w s ∧
+      ∃ ϑ : ℝ, |ϑ| ≤ 25 * ((C + 1) * (params d b a' κ₀ A).D / Real.sqrt w)
+            + 0.43 * (w : ℝ) ^ (-(1 / 3 : ℝ))
+            + 1.48 * (b : ℝ) ^ (-1.2 * A - 1 / 2) * (w : ℝ) ^ (1.1535 : ℝ) ∧
+        prob M (fun t => (sP b w P m₁ t : ℤ) = s)
+          = ((b : ℝ) - 1) * nu b P m₁ M s * U b w s * (1 + ϑ)) ∧
+    1.48 * (b : ℝ) ^ (-1.2 * A - 1 / 2) * (w : ℝ) ^ (1.1535 : ℝ) ≤ 1.48 * (b : ℝ) ^ (-(1 / 2 : ℝ))
+
+theorem theoremC (d : ℕ) (hd : 2 ≤ d) (b : ℕ) (hb : B0 d ≤ b)
+    (P : ℤ[X]) (hdeg : P.natDegree = d) (hlead : 0 < P.leadingCoeff)
+    (hpos : ∀ n : ℕ, 0 ≤ P.eval (n : ℤ))
+    (a' : ℕ) (ha' : P.leadingCoeff ≤ (b : ℤ) ^ a') (ha2 : (a' : ℝ) ≤ Real.logb 2 b)
+    (m : ℕ) (hm : (d * height P) ^ 2 ≤ m) (m₁ : ℕ) (hm₁ : m₁ ≤ 1)
+    (w : ℕ) (hw : w = (Nat.digits b (P.eval (m : ℤ)).toNat).length)
+    (A : ℝ) (hA : A = max 1 (Real.logb b w))
+    (C : ℝ) (hC0 : 0 ≤ C) (hC : C ≤ 0.33 * Real.sqrt (Real.log w))
+    (s : ℤ) (hs : |s - cen b w| ≤ C * b * Real.sqrt w)
+    (hcase : b ≤ w ∨ ((params d b a' 1 1).Wlow ≤ w ∧ w < b ∧
+      (C + 1) * (params d b a' 1 1).D / Real.sqrt w ≤ 1 / 1000)) :
+    let count := ((Ico m₁ (m₁ + m)).filter fun n : ℕ =>
+      ((Nat.digits b (P.eval (n : ℤ)).toNat).sum : ℤ) = s).card
+    (∃ η : ℝ, |η| ≤ ((b : ℝ) - 1) / m ∧
+        ((b : ℝ) - 1) * nu b P m₁ m s = RP b P s * (1 + η)) ∧
+    (RP b P s = 0 → count = 0) ∧
+    (RP b P s ≠ 0 → ∃ ϑ : ℝ,
+        |ϑ| ≤ 25 * (C + 1) * (params d b a' 1 A).D / Real.sqrt w + 0.43 * (w : ℝ) ^ (-(1 / 3 : ℝ))
+            + 1.48 * (b : ℝ) ^ (-(1 / 2 : ℝ)) * (w : ℝ) ^ (-0.0465 : ℝ) ∧
+        (count : ℝ) = m * ((b : ℝ) - 1) * nu b P m₁ m s * U b w s * (1 + ϑ))
+
+theorem U_gaussian (b N : ℕ) (hb : 64 ≤ b) (hN : 4 ≤ N) (x : ℤ) :
+    |Real.sqrt (sig2 b N) * Real.sqrt (2 * Real.pi) * U b N x
+        - Real.exp (-((x : ℝ) - cen b N) ^ 2 / (2 * sig2 b N))| ≤ epsU N
+```
+
+Notes for the audit: in `crude_C` and `theoremC`, `nu b P m₁ m s` is ν over I = {m₁, …, m₁ + m − 1} with
+m₁ ∈ {0, 1}; `count` uses Mathlib's `Nat.digits`; `w` is the digit length of P(m); `hpos` is "P(n) ≥ 0 for every
+integer n ≥ 0"; the window of `crude_C` is 25(2s − w(b − 1))² ≤ b²w ⟺ |s − w(b − 1)/2| ≤ b√w/10; `theoremB_iii`
+states the zero case and the relative form, the bracket for (b − 1)ν_I(s) is `theoremB_bracket` (§3.16).
