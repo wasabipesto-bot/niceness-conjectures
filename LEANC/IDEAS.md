@@ -114,3 +114,21 @@
   `m ≥ d(d − 1)H` (counting the vanishing `i = 0` term; `H(d − 1)²` with D7's count). Not used: statements unchanged.
   (2) Lemma 9.1 is Mathlib's `Nat.count_modEq_card` (`count = M/q + [v % q < M % q]`) plus a fibre sum over
   residues; no case `b = 2` needed.
+- **C5b, 2026-12-11.** (1) Lemma 6.1 (c)'s recurrence needs no "z′ nearest integer" case split on |bη| ≤ 1/2: compare
+  `round(bz)` with `b·round(z)`; if equal, ‖bz‖ = b‖z‖ at once; if not, `1 ≤ |round(bz) − b·round z| ≤ ‖bz‖ + b‖z‖ < (b+1)τ ≤ 1`.
+  (2) Lemma 6.1 (b)'s first half needs no prime factorisation: `den(y) ∣ b^i` and `gcd(b^i, b − 1) = 1` give
+  `gcd(den y, b − 1) = 1`, then `den(y) ∣ den(r)(b − 1)` gives `den(y) ∣ den(r)`. (3) Lemma 5.1 uses `Q ≥ 1` only to drop
+  `Q` from `‖Qℓα‖/(Qℓ)`; the arc radius could be `V_T/Q` at no cost (not used).
+
+- X0 (2026-12-11): §10.2 needs only a′ ≤ log₂ w (it uses a′ ≤ 1.4427·ln w), not a′ ≤ log₂ b; stating the range
+  lemma that way (`range_alpha`) makes the Remark of §0.4 (large leading coefficients, (α) replaced by
+  w ≥ max(b, 2^{a′})) a corollary with no second proof. Also the limit sentence of Theorem C holds for every b ≥ 2
+  (D(A) = O_b(log w)), not only b ≥ B₀(d) (`theoremC_tendsto` is stated so).
+
+## Runner C6 (2026-12-11)
+
+- §5.3: p_{T₀} ≤ 2K₁ + 1 and s_{T₀} ≤ K₂ + 1 (from 2 ≤ b and 2V + 1 ≤ 4V ≤ b^K₂) suffice everywhere; the bounds
+  2K₁ − 1, K₂ and the facts 2^(2a+1) ≤ b, 2^(c+3) ≤ b are not needed (only 2^a ≤ b and 2^(c+1)·4 ≤ b).
+- §5.4: the step "U_w(s) ≥ Lo" is inside `core_B`'s proof but not exported; a public `U_ge_of_flat` in
+  `Core/Generic` would save the crude and exact packages a copy (the crude package now has one in `Crude/Main`).
+- The crude error constant has slack: the Lean proof gives |ϑ| ≤ 324490·D/√w (blueprint: 4·10⁵).
