@@ -118,3 +118,19 @@
   g = 1600: 2·1600·(2·11 + 3) = 80000). Everything else in `Params` has slack: `eadd10` closes with p₀, s₀ ≤ 1500, and
   G^6000 ≤ (G^1600)^4 is enough. Per [bc §6], (2k+10)^1600 ≤ 2ᵏ already holds at k = 60000. A sharper threshold
   lemma, for G^1600 directly instead of (k+5)^3200, would give B = 2^60000 with no other change. Not pursued.
+
+- (runner S2, conj6, 2026-12-12) `sum_wt_le` proves Σ wt ≤ 1/b + 1 + (t+1)·ln b, and only rounds it to b² at the
+  end; the ℓ¹ bound b² per position (so b^8 for four positions) could be 2 + (t+1)·ln b ≤ 2 + b·ln b at no cost
+  if a later step wants a sharper constant. `dcoef_eq` (dcoef factored through the shift by c·b^t) is the
+  reusable form; `ee_fsum` (e of a Finset sum over any type) is a general lemma the core keeps private.
+
+- Runner S4 (conj6), 2026-12-12: the greedy step holds for every b ≥ 2 with arbitrary carries c₂, c₃ (Lean
+  `Conj6.greedy_core`: no `a < b^k`, no bound on the set U's elements); `16 ≤ b` in `greedy_step`/`exists_completion`
+  and `a < b^k` in `digit_step` are never used (the check's S2 confirmed in Lean). General lemma absent from Mathlib:
+  `Conj6.card_lin_cong_le` (#{a < M : M ∣ u + a v} ≤ gcd(v, M), and ≤ gcd(u, M)).
+
+- runner S3 (conj6), 2026-12-12: `es_res` (D4.4) uses neither `hl : 1 ≤ lam` nor `hfq : fq ∈ Freq b pos`; both could be dropped from its statement (and from the calls in `Equi`) at no cost. The size margin is ample: only 2^80 < b² is used for M₃, M₂ and 2^80 ≤ b for M₁, Q.
+
+- runner S5 (conj6), 2026-12-12: `card_res_le` never needs `hfq` beyond `numE_not_dvd`, and `sum_resW_le`/`exists_prefix` use the resonance count for all a < b^λ, so the restriction a′ ≡ −1 (mod b) costs exactly the factor b the design budgets; the inequality actually used is 6·b^758 ≤ 2^λ (the check's S1), with b^800 < 2^λ leaving 42 powers of b spare, so λ = 760(ℓ+1) would do. `joint_count` uses `es_res` only through ¬Res ⇒ small sum, and `hJ4` only for (b²)^#J ≤ b⁸.
+
+- runner S6 (conj6), 2026-12-12: `powersetCard_filter_card` (C(#(G.filter q), j) = #{J ∈ powersetCard j G : q on J}) is absent from Mathlib (no `powersetCard_filter`), a small general lemma worth upstreaming; `params_ok` needs only b ≥ ≈10⁴·(3λ+κ+9), so `big_b`'s 8·10⁸ factor has five orders of room.
