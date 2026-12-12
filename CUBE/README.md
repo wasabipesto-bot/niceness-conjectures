@@ -61,13 +61,12 @@ exactly (192-bit cube, every digit by division) and its low 24 digits are compar
   repeated on the M4's build for bases 24 and 30.
 
 **Runs.** ivory, four threads at the lowest priority: bases 26, 27, 28 (`src/run_ivory.sh`, started 12:49 UTC,
-about 7.5 h). M4, six single-threaded processes at the lowest priority under `~/claude/runs/cube-1130/`: base 30
+about 7.5 h). M4, six single-threaded processes at the lowest priority under a run directory on the M4: base 30
 in 60 disjoint ranges (`src/run_m4.sh`, started 12:50 UTC, 4–8 h). `src/sumlog.py` totals a log and says whether
 every chunk is there; the candidate totals must equal N(b) above. Every hit is re-verified with Python integers
 before it is counted in the result.
 
-`conj4_accounting.py` / `.txt`: the size of conjecture 4's output term against a deep overlap join (see the
-review, `../2026-11-external/dan-1130-REVIEW.md`).
+`conj4_accounting.py` / `.txt`: the size of conjecture 4's output term against a deep overlap join (see FINDINGS.md, "Conjecture 4 cannot deliver the payoff its text claims").
 
 Binaries are built into `target/` (not synced; `src/` holds symlinks): `gcc -O3 -march=native -fopenmp -DBASE=<b> -o target/pcube<b> src/pcube.c`, and the same with `-DDIAG` as `pcube<b>d`.
 
