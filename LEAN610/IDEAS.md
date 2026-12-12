@@ -1,0 +1,120 @@
+
+## 2026-12-11 23:20 UTC — blueprint 10 (noted while designing `BLUEPRINT-10.md`; none pursued)
+
+**Strengthenings the redesign makes visible**
+
+1. *The whole law, not one value.* `inversion10` holds for every s ≤ b: #{n ∈ A_b : S(n) = s} = q(s) ± M·b⁻², with
+   q(s) = Σ_{n∈A_b} P(Bin(b − 6000, ½) = s − S_edge(n)). So the Lean proof gives `conj10` with `b / 2` replaced by any
+   target within O(√b) of b/2 (same c up to a constant), and a matching upper bound C/√b (C(2m, x) ≤ C(2m, m) ≤ 4ᵐ),
+   i.e. a two-sided local limit statement for S on A_b. Only `qmod_lower` and `final_arith` would change.
+2. *All even bases.* T₁₀ uses b = 2ᵏ only in `stabIndex_two_pow`, `G10_eq` and the threshold. For every even
+   b ≢ 1 (mod 5), b ≥ B, the same proof works with the core's `stabIndex_log` (Λ = K₁(⌊log₂ b⌋ + 1)) and an edge
+   size D growing like log b; about 150 more lines in `Params`. (For odd b the two halves are unequal and the model
+   has biased bits; not looked at.)
+3. *Other digit statistics.* D4 (the local factor of [digit < b/2] is the uniform factor of base b/2 times a factor
+   of modulus ≤ 1) has an analogue for [digit < b/q] with q | b, and for any fixed bit of the digit when b = 2ᵏ; the
+   same package would then give exact-balance statements for those statistics.
+4. *Threshold.* B = 2^80000 comes from G¹⁶⁰⁰ ≤ b, 1600 = 4·(2e + f) with (e, f) = (84, 232). Ratio-2 levels with cube
+   roots (as written) would give 3·(2e + f) = 1200; smaller (e, f) need a sharper inverse theorem. Not worth Lean
+   lines for `conj10`.
+
+**Lemmas of general use that Mathlib (v4.36.0) does not have**
+
+5. C(2m, m) ≥ 4ᵐ/(2√m), i.e. `16 ^ m ≤ (2m).choose m ^ 2 * (4 * m)` (`central_sq`; proved in the scratch package).
+   Mathlib has only `4 ^ n ≤ (2n + 1) * centralBinom n`, `4 ^ n ≤ 2n * centralBinom n`, `4 ^ n < n * centralBinom n`,
+   which lose a factor √n. (The brief's hope that such a bound would do for a crude c is not met: `conj10` asks for
+   c/√b.) Also C(2m, m + y)·m ≥ C(2m, m)·(m − y²).
+6. Abel's inequality for finite sums, |Σ y_u x_u| ≤ max|partial sums of x|·(1 + total variation of y) (Mathlib has
+   the identity `Finset.sum_range_by_parts` only).
+7. A Q-periodic function ℕ → ℂ of modulus ≤ 1 is a combination of the Q characters e(lm/Q) with coefficients of
+   modulus ≤ 1 (`periodic_fourier`), in the `Finset.range` form.
+8. `Nat.digits`: `countP p (digits b N) = ∑ i < length, [p (N / b^i % b)]` (`countP_digits`), the companion of the
+   digit-sum lemma.
+9. The abstract shell summation `shells_abs` (any index type); the core's `shells` could be re-proved from it.
+
+**The inverse theorem**
+
+10. `invTwo` (both top coefficients of a cubic Weyl sum, from `WeylTop.invTop 3` and `invTop 2` by a finite Fourier
+    expansion of the periodic factor and Abel summation) generalises: the same step, iterated from degree d down to
+    1, gives **one Q for all coefficients γ_d, …, γ_1** of a polynomial of any degree (the shift l/Q_d of the linear
+    coefficient is killed by the common multiple). That is the full quantitative Weyl inverse theorem in the
+    monomial basis with explicit exponents, as a corollary of Theorem A of perhaps 300 lines of Lean; it belongs
+    in `WeylTop`.
+
+**Remarks on the written proof (`C10/PROOF.md`)**
+
+11. The second conclusion of Proposition 4.4 (the linear coefficient, ‖qγ₁‖) is never used: Steps 1 and 4 of
+    Proposition 4.5 use only the top coefficient of the quadratic sum. Half of the proof of 4.4 can be deleted.
+12. Lemma 1.2 and the pigeonhole over residue classes in Lemma 6.1 can be replaced by the expansion of the
+    congruence into characters modulo b − 1 (BLUEPRINT-10 D2); Lemma 1.1 has a description without real roots
+    (I_b = {n : b^u ≤ n⁶ < b^v}, D1); Lemmas 3.1–3.3 follow from the uniform local factor of base b/2 (D4).
+13. No gap was found in the written argument while re-deriving the steps the design uses; the steps taken over from
+    the audited Lean packages (`invTop`, the core's arc and smoothness lemmas) were not re-read in the written form.
+
+## 2026-12-11 23:50 UTC — blueprint 6 (noted while designing `BLUEPRINT-6.md`; none pursued)
+
+**Strengthenings the redesign makes visible**
+
+1. *A much smaller threshold for conjecture 6: B = 2^100 instead of ≈ 2^16000.* The written B comes from the
+   explicit divisor bound (C_ε with π(2^16000) in the exponent) and from λ ≈ 0.55·b/ln b. With the inverse
+   theorem `WeylTop.invTop` (losses polynomial in δ = b^−14) in place of Weyl differencing, and a free prefix of
+   λ = 800(⌊log₂ b⌋ + 1) digits in place of the count against the greedy tree, every condition is of the form
+   poly(log b) ≤ b; the binding ones are b ≥ 2^80 (for 2^80·δ^−26 ≤ b^365) and nothing else of note
+   (BLUEPRINT-6 §2.1, D2, D4). With a larger κ the threshold could go lower still; a threshold in the hundreds
+   would need sharper exponents in the inverse theorem.
+2. *A better θ.* The discarded positions drop from ≈ 0.0015·b + O(b/log b) to O(log b), so the method's constant
+   is 2σ + (1 − 2σ)P₄(1 − 2σ) at σ = 0.1, i.e. **0.638613 − O(log b / b)** instead of 0.6378 (order-4 Bonferroni);
+   order 6 would give ≈ 0.6405, and the uniform-digit model 0.2 + 0.8(1 − e^−0.8) = 0.6405 is the limit of all
+   orders at s = b/10. `numerics` proves 0.637 with interval arithmetic; T6 is stated with 0.633.
+3. *The condition b mod 4 ≠ 3 of `Admissible` is not used* (already in the written proof), and the proof never uses
+   that n ranges over all of I_b: one leading digit c₀ ∈ {1, ⌊√b⌋ ∓ 1, b − 1} suffices.
+4. *Joint equidistribution of any bounded number j of digits of n² and n³* (not only j ≤ 4) at positions
+   ≥ s + λ and ≤ top − κ(j), for n = n₀ + x·b^s with x < b^T, for all but a proportion b^−14 of the low parts mod
+   b^λ: the same proof with δ = b^−(2j+6) (`joint_count` is stated for #J ≤ 4 only because Bonferroni of order 4
+   needs no more). No windows are needed for close positions.
+5. *The written proof can be rewritten along BLUEPRINT-6 §4* (shorter; no divisor bound, no Fejér kernel, no window
+   ladder, no list 𝓛; B = 2^100): a decision about `C6/PROOF.md` and about what is sent to the conjectures'
+   author, not about the Lean package.
+
+**Lemmas of general use absent from Mathlib (v4.36.0)**
+
+6. `card_lin_cong_le`: #{a < M : M ∣ u + a·v} ≤ gcd(v, M) and ≤ gcd(u, M) (the count of solutions of a linear
+   congruence, in the `Finset.range` form). `gcd_pow_le_of_not_dvd`: b ∤ N ⇒ gcd(N, b^k) ≤ (b/2)^k. No lemma
+   "d ∣ b, d ≠ b ⇒ d ≤ b / 2" was found.
+7. Finite Fourier inversion on ℤ/n with a *centred* system of residues (`sum_ee_cen`, `digit_expand`), and the
+   three facts about the coefficients of a base-b digit indicator on ℤ/b^(t+1): modulus ≤ 1/(2|h|), ℓ¹ norm
+   ≤ 2 + (t+1)·ln b, and **vanishing at every non-zero multiple of b**. These belong next to the core's
+   `digitProd_inversion` (`DigitSumCore/Fourier.lean`) and may serve `conj10` (its test function is another
+   function of one digit).
+8. `es_chain` (BLUEPRINT-6 D2): for a cubic phase with *rational* coefficients, |S| ≥ δX forces one Q ≤ 2^68·δ^−22
+   clearing all three denominators (given size conditions on the denominators). It is the rational special
+   case of the "one Q for all coefficients" theorem of item 10 above (blueprint 10's `invTwo`), with a
+   three-line step from each coefficient to the next because a rational is an integer or far from ℤ. If the
+   general theorem enters `WeylTop`, `es_chain` could be derived from it; the direct proof is shorter than the
+   derivation and `conj6` should not wait for it.
+9. `sum_choose_count` (Σ_x C(c(x), j) = Σ over j-subsets of the number of x where all of the subset agree) and
+   order-4 Bonferroni in the `Finset` form (`bonferroni_count`).
+10. Tooling: literal `(2:ℝ) ^ 80` in statements makes a linter, `positivity` and the unifier hit the recursion
+    limit; `set_option maxRecDepth 20000 in` cures it (BLUEPRINT-6 Appendix A).
+
+**Places where the written proof (`C6/PROOF.md`) needed an argument it does not give, or is heavier than needed**
+
+11. None found missing: every step the design keeps (Lemmas 2.1, 2.2, 4.1, 5.2, §7.3) was re-derived and
+    checked numerically. Two remarks. (a) Lemma 2.4's count and the hypothesis (B6) are needed only because the
+    low part is chosen inside the greedy tree; with a free prefix the tree needs one element. (b) Lemma 4.2 and
+    the ladder D₀ < … < D₄ exist only to bound gcd(N_e, b^∞) for the truncated frequencies of the Fejér
+    smoothing; with exact coefficients, "b ∤ numerator" is automatic and suffices. NOTES item 1 of the written
+    proof ("No free prefix … Not needed") is right for the written route and is the reason for its large λ.
+12. Proposition 6.2's three cases on den(α₃), den(α₂) are the contrapositive of a chain; stated as a chain
+    (`es_chain`), the bound den(α₂) ≤ X^(2−4δ) of Case 2 (the place the written NOTES call the second weakest
+    step) becomes the remark that γ₂ = b^(2s)E₂ + 3n₀γ₃/b^s has denominator dividing b^max(μ₂−2s, s) once Q₃
+    clears γ₃.
+
+- T2 (conj10), 2026-12-11: D1 needed nothing beyond monotonicity; a general Mathlib-style lemma `b ^ max x y ≤ z ↔ b ^ x ≤ z ∧ b ^ y ≤ z` (and the `min`/`<` dual) for `1 ≤ b` seems absent (proved as `Conj10.bpow_max_le_iff`, `lt_bpow_min_iff`). No simplification of the written proof found beyond what D1 already does.
+
+- T3 (2026-12-11): D4 made `Local` almost free: every bound on the low-half local factor came from the core's `phi` lemmas in base b/2, with no new estimate; the 20 statements took one build each. A core lemma `ee_count` (e(θ·#{i ∈ s : P(digit_i N)}) = ∏_{i∈s} f(digit_i N)) for any digit predicate would serve every "count digits in a set" character (conj 6 too).
+
+- T6 (2026-12-12): in `conj10`, the only step that binds at k₀ = 80000 is `G10_pow_le` (the crude threshold lemma at
+  g = 1600: 2·1600·(2·11 + 3) = 80000). Everything else in `Params` has slack: `eadd10` closes with p₀, s₀ ≤ 1500, and
+  G^6000 ≤ (G^1600)^4 is enough. Per [bc §6], (2k+10)^1600 ≤ 2ᵏ already holds at k = 60000. A sharper threshold
+  lemma, for G^1600 directly instead of (k+5)^3200, would give B = 2^60000 with no other change. Not pursued.
