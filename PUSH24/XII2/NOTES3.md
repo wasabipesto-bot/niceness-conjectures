@@ -72,3 +72,15 @@ Files: `SKETCH3.md` (plan, written first), `KILLTEST3.md` (enumeration), `PROOF3
      small. For those the walls have large steps, and one needs the square–cube (Lemma 1) mechanism.
    - I see a route there, but I have not checked it: show that a long end forces small |τ|, by Lemma 1 made
      effective only in its inversion step (14)–(16), which is already explicit.
+
+## After the check (2026-12-12 09:08 UTC)
+
+The independent check (`CHECK3.md`) found Theorem M3, Proposition G4′-5, Lemma H and Proposition G4′-H sound: no
+ERROR, no GAP, one SLIP. `PROOF3.md` §3 and `KILLTEST3.md` claimed that no (high m − 2, low m/2 ± 2) pair passes both
+ends below 30,000. That was false.
+
+My recount from the kt3 outputs: 43 such pairs with m/2 ± 2 ∈ G4′ (9 with v₂(m) = 3), the largest at b = 1,253. The
+kt3 enumeration skips F–F pairs, so the cases with m/2 ± 2 ∈ F(m) are not in my count; the checker found 75 in all.
+All of them are inside [C12]'s range.
+
+Both sentences are corrected; v1 is kept as `PROOF3-v1.md`. No proof used the sentence. `check3.py` was re-run: exit 0.
