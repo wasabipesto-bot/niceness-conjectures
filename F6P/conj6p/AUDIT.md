@@ -292,14 +292,17 @@ selects only among objects whose existence is the hypothesis.
   - k = 9, 10 (contributed Lean, PR 11 `AtPin`; checked by the program, not audited in the form above);
   - every k ≥ 29 (`F6X.conj6_constructive_29`, audited).
 - **The six exponents still open in Lean (audited): 21, 22, 23, 25, 26, 27.**
+  - `F6K2` reports kernel-checked witnesses at 21, 22, 23 and 25 (PLAN state line 15:26 UTC), but it is **not
+    audited**.
   - Outside Lean, roots are known at all six: contributed witnesses at 21, 22, 23, 25 and 26, and the written proof
     C6A.1 for every k ≥ 27.
 - **So the theorems are not vacuous.** Their hypothesis is not contradictory: it is implied by the pinned statement
   and believed true. The conclusion is the pinned sentence, not a weakening.
 - **Honesty.** The docstrings and `NOTES.md` say "conditional", "chosen, never computed" and "the program part".
   Nothing in the package claims the unconditional `conj6constructive`.
-- **About `NOTES.md`** (not published). Its build table and git head are placeholders, as the director said; the
-  prover's log fills them as above.
+- **Two small points about `NOTES.md`.** Its build table and git head are placeholders, as the director said; the
+  prover's log fills them as above. Its plan for the unconditional assembly names `C6K2 (21–23)` as a source of
+  witnesses, but that package is not audited.
 
 ## What I did not check
 
@@ -309,7 +312,7 @@ selects only among objects whose existence is the hypothesis.
   the cost with roots of the largest admissible bit length. The roots themselves are the hypothesis.
 - **No run of the full program at any member k ≥ 36,** and no run of F6R's part at large k. For that range the
   evidence is the kernel and the F6R audit.
-- **The witness packages** (F6W, F6W2, F6K, PR 11). I did not rebuild them; their status is quoted from
+- **The witness packages** (F6W, F6W2, F6K, PR 11, F6K2). I did not rebuild them; their status is quoted from
   their audits and the program records.
 - **The prover's git history.** I did not inspect its repository beyond the head printed in its log.
 
