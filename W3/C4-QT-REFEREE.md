@@ -201,4 +201,4 @@ needed); removed at 21:01 UTC.
 
 **What runs:** nothing of mine (checked 21:19 UTC on the M4 and on ivory). Both confirmation runs ended by
 themselves (`local.done`, `runB.done`); their outputs are copied into `W3/c4qt-ref/`. No verdict changed. A shell
-running `runA.sh` seen on the M4 at 21:19 UTC (PIDs 25392/25397) belongs to another folder, not mine.
+running `runA.sh` seen on the M4 at 21:19 UTC (PIDs 25392/25397) belongs to another folder (`w3-c4qw`), not mine.
