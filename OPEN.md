@@ -1,6 +1,6 @@
 # Open items
 
-Updated 2026-12-26 13:07 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
+Updated 2026-12-26 13:18 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
 (for example `claim: 2(a)`). Before working on anything in section 1, ask in an issue. Read
 [`DEAD-ENDS.md`](DEAD-ENDS.md) before starting, and [`CONTRIBUTING.md`](CONTRIBUTING.md) before sending a pull request.
 
@@ -27,7 +27,11 @@ Updated 2026-12-26 13:07 UTC. To work on an item of section 2 or 3, first open a
   argument at 10¹⁴, 9·10¹², 10⁹ and in the gap; in Lean: the lemmas named in the entries, every b ≥ 10^5,592,406 + 1, and
   the assembly from 11 named hypotheses (integrated and audited, F12S.23), which is not a Lean proof of conjecture 12 (item 2(u)); not in Lean as a whole;
   not read by a person).
-- **(e) Claims and checks.** No claim is open; under check: nothing. In work here since 2026-12-26: existence at odd admissible prime powers
+- **(e) Claims and checks.** Claimed: an explicit constant in the strip b ≥ 210, 1 ≤ s ≤ 7 of the size bound (high-value item 2 (i);
+  issue 179, Lumen). Under check since 2026-12-26 (merged, two referees each, nothing of them recorded): pull requests 176
+  (claims (O1) of P13 and more: the pure quadratic lemma for cubes for every set of at least τL middle positions, at every
+  sufficiently large admissible base) and 178 (claims a part of (O2): a positive fraction of arbitrary digit factors; it rests
+  on 176), both by Lumen; their claims (issues 175, 177) are closed as delivered. In work here since 2026-12-26: existence at odd admissible prime powers
   (P13): a Lean version of the outside existence proof for b = p^a (nothing of it is recorded); recorded so far: the measurement Z12.6. Pull requests 46 to 174 are checked and recorded; every
   claim up to issue 173 was delivered and is closed, the generated Lean files of pull requests 138 and 140 among
   them (C12.86). Third readings done: the chain in the gap (`contrib-checks/pr104/CHECK-C.md`), at 10⁹
@@ -214,7 +218,7 @@ names the item (for example `claim: P16`).
    Results about methods in a model do not count.
 2. **After the size bound** (2(g), 4). The size bound at e = 1 holds at every base and every block length (C4.23, C4.25,
    C4.26, contributed; P16 and P17 answered). What is open and worth most on this line, in this order: (i) **an explicit constant
-   in the strip b ≥ 210, 1 ≤ s ≤ 7** (make the contradiction argument of C4.26 effective, or extend C4.25's argument below
+   in the strip b ≥ 210, 1 ≤ s ≤ 7** (claimed, issue 179; make the contradiction argument of C4.26 effective, or extend C4.25's argument below
    s = 8); (ii) **a Lean proof of the size bound in a range** (C4.23's chain is explicit at 2 ≤ b ≤ 209; its three inequalities
    are compiled, the links are not); (iii) on the proving side, **a query statement that C4.24 leaves open** (restricted to the
    join's own classes, to alive suffixes or to large arrays), since WQ as quantified is closed under that conjecture. None of
@@ -384,7 +388,7 @@ conjecture-4 line (C4.19). Claim one as `claim: P1` etc. Contributions on items 
     for every S ⊆ [0, L) with 2(Kb + 1)/ln(b/2) ≤ |S| ≤ (1/2 − 2ε)L and all units c_i, for b ≥ b₀(ε, K); also with arbitrary
     factors at the lowest and top positions, trivial gaps and fewer than (Δ/2 − ε)L heavy band factors. b₀ is astronomically
     large (about 10^150 for K = 3, |S| ≤ L/4, from the written chain).
-  - *Open, exactly:* (O1) pure Lemma Q for (1/2 − τ′)L < |S| ≤ .98L (a cubic Weyl saving at the high levels would give it: θ(x) > min(x, s) − s/2
+  - *Open, exactly* [contributions claiming (O1) in full and a part of (O2) are under check: pull requests 176 and 178, 2026-12-26; nothing of them is recorded]*:* (O1) pure Lemma Q for (1/2 − τ′)L < |S| ≤ .98L (a cubic Weyl saving at the high levels would give it: θ(x) > min(x, s) − s/2
     at levels x ≥ 1/4 + s/2 − η, statement W′ of EX.11; the uniform form W(θ) over all classes and levels is false for θ > 1/3,
     and with the known exponents no positional bookkeeping goes past |S| < L/2, EX.11); (O2) arbitrary factors at Θ(L) band positions, or any factors at the gaps (the
     core of H1).
