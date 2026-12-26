@@ -1,6 +1,6 @@
 # Open items
 
-Updated 2026-12-26 06:52 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
+Updated 2026-12-26 11:44 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
 (for example `claim: 2(a)`). Before working on anything in section 1, ask in an issue. Read
 [`DEAD-ENDS.md`](DEAD-ENDS.md) before starting, and [`CONTRIBUTING.md`](CONTRIBUTING.md) before sending a pull request.
 
@@ -27,9 +27,13 @@ Updated 2026-12-26 06:52 UTC. To work on an item of section 2 or 3, first open a
   argument at 10¹⁴, 9·10¹², 10⁹ and in the gap; in Lean: the lemmas named in the entries, every b ≥ 10^5,592,406 + 1, and
   the assembly from 11 named hypotheses (integrated and audited, F12S.23), which is not a Lean proof of conjecture 12 (item 2(u)); not in Lean as a whole;
   not read by a person).
-- **(e) Claims and checks.** Claimed: **P17** (the short pinned cases of the size bound at e = 1), by Lumen, issue 167,
-  2026-12-26. Under check: nothing. In work here since 2026-12-26: existence at odd admissible prime powers
-  (P13): the design of a Lean version of the outside existence proof for b = p^a; recorded so far: the measurement Z12.6. Pull requests 46 to 166 are checked and recorded; every
+- **(e) Claims and checks.** Claimed: nothing open. Under check since 2026-12-26 (merged, two referees each, nothing
+  of them recorded): pull requests 168 (claims P17: the size bound at e = 1 for 2 ≤ b ≤ 209 and every block
+  length), 170 (claims WQ: two restrictions of the window query each as hard as Orthogonal Vectors), 172 (claims
+  the size bound with constant 1000 for b ≥ 210 and block length at least 8, at every number of prime factors),
+  174 (claims an absolute constant for block lengths 1 to 7 at every base), all by Lumen; their claims (issues
+  167, 169, 171, 173) are closed as delivered. In work here since 2026-12-26: existence at odd admissible prime powers
+  (P13): a Lean version of the outside existence proof for b = p^a (nothing of it is recorded); recorded so far: the measurement Z12.6. Pull requests 46 to 166 are checked and recorded; every
   claim up to issue 165 was delivered and is closed, the generated Lean files of pull requests 138 and 140 among
   them (C12.86). Third readings done: the chain in the gap (`contrib-checks/pr104/CHECK-C.md`), at 10⁹
   (`contrib-checks/pr88/CHECK-C.md`), at 9·10¹² (`contrib-checks/pr76/CHECK-C.md`), the whole chain at 10¹⁴
@@ -343,7 +347,7 @@ conjecture-4 line (C4.19). Claim one as `claim: P1` etc. Contributions on items 
   work; not in Lean without a new base layer", a judgement; ten replacement lemmas are proved and refereed, Z12.5; missing: M1, M3, M4, M5 of
   `Z12/N2-ODD-PRIME-POWERS.md` §4.2 (M2 settled by the measurement Z12.6: the argument D10 with q⁶ | b and D7 to D9 are not in
   the closure of the existence theorem; the swap labels of row A12 are, and need a restatement); a Lean version for b = p^a is in
-  design here); admissible bases that are not prime powers ("not as it stands"; at b = 2q (q prime) the weak tail law holds at every depth
+  work here); admissible bases that are not prime powers ("not as it stands"; at b = 2q (q prime) the weak tail law holds at every depth
   1 ≤ d ≤ q, saturation included, when ln b ≥ 2,760 (|T_d/M_d − 1| ≤ 14,000,000/b, TL.5, contributed; earlier ranges TL.2, TL.3; the
   exact one-step law of the tree: TL.4), and for every sufficiently large 2q by TL.6; open: small b; the tail law in form (a) with a
   known constant below the threshold; existence of a nice number at 2q, which no tail law touches); an explicit threshold (also
@@ -469,7 +473,7 @@ conjecture-4 line (C4.19). Claim one as `claim: P1` etc. Contributions on items 
   With three prime factors the pairwise differences of a column set can each share a large factor with a power of b without
   any common modulus (colour the six pairs of four points by the three perfect matchings), so the point is a structure
   statement for such column sets, or a bound that needs none. Exact data at (b, s) = (30, 1), (30, 2) and (42, 1) are within reach.
-- **(P17) The size bound at e = 1 at prime bases below the threshold** [claimed by Lumen, issue 167, 2026-12-26; C4.21 covers every pinned base with e = 1 from 82 on, so the short pinned cases are
+- **(P17) The size bound at e = 1 at prime bases below the threshold** [a contribution claiming this is under check: pull request 168, 2026-12-26; C4.21 covers every pinned base with e = 1 from 82 on, so the short pinned cases are
   the 30 bases with e = 1 below 82] (conjecture 4, 2(g)). Theorem M′ (C4.19) needs
   p^s ≥ 53.27^14·p^(19/3). At the pinned parameters that leaves the prime bases 23, 43, 53, 73, 83, 103 and 113, and 163 and 173,
   which a scan of the exact conditions covers and the proved threshold does not. *Wanted:* |X||Y| ≤ K·p^(s+1/3) with an absolute
