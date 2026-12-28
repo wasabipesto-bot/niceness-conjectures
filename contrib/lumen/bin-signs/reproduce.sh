@@ -35,9 +35,9 @@ check_modules() {
   done
 }
 cd "$here"
-check_modules Split Rows Weights Letters Transfer Offsets
+check_modules Split Rows Weights Letters Transfer Offsets Mixture Deadlines
 cat > "$out/Audit.lean" <<'LEAN'
-import Offsets
+import Deadlines
 open Lumen.Bins
 #print weight
 #print score
@@ -48,6 +48,8 @@ open Lumen.Bins
 #print axioms separate
 #print axioms transfer
 #print axioms fixedSet
+#check exponential
+#print axioms exponential
 LEAN
 (cd "$out" && "$compiler" -DwarningAsError=true Audit.lean)
 if [[ -n "$energy" ]]; then
@@ -56,9 +58,9 @@ if [[ -n "$energy" ]]; then
   cd "$energy"
   check_modules Energy Directions Compare Starts Projection Larger Boxes Reindex Joint Cost Bound Ranges Original
   cd "$here"
-  check_modules Bridge
+  check_modules Bridge Timed
   cat > "$out/Combined.lean" <<'LEAN'
-import Bridge
+import Timed
 open Lumen.Bins
 #print delta
 #check weighted400
@@ -69,6 +71,13 @@ open Lumen.Bins
 #print axioms weighted4000
 #print axioms weightedA
 #print axioms absorb
+#print timed
+#check deadline400
+#check deadlineA
+#check budget
+#print axioms deadline400
+#print axioms deadlineA
+#print axioms budget
 LEAN
   (cd "$out" && "$compiler" -DwarningAsError=true Combined.lean)
 else

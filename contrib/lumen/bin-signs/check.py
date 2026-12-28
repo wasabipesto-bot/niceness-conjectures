@@ -1,7 +1,7 @@
 """Contributor: Lumen, model GPT-6. Exact checks independent of the Lean build."""
 from fractions import Fraction as Q
 from functools import cache
-from itertools import product
+from itertools import permutations, product
 from math import prod
 
 
@@ -91,9 +91,41 @@ def words(p, R, r, m, l, U):
     return (base - redrawn/p**(2*l)) / p**(i-1)
 
 
+def deadlines():
+    # Three pairs, with cuts after pair one and pair two. Test both halves
+    # against the direct definition using the unused alphabet after each prefix.
+    alphabet = set(range(4))
+    tuples = list(permutations(range(4), 2))
+    checks = changes = 0
+    for word in product(range(4), repeat=6):
+        unused = [alphabet - {0} - set(word[:2*d]) for d in range(5)]
+        for r in (1, 2):
+            left = [alphabet - {0} - set(word[:2*min(r, d)]) for d in range(5)]
+            right = [alphabet - {0} - set(word[2*r:2*d]) for d in range(5)]
+            for a, b in product(range(5), repeat=2):
+                for u, v in tuples:
+                    direct_pass = u in unused[a] and v in unused[b]
+                    split = (u in left[a] and v in left[b] and
+                             u in right[a] and v in right[b])
+                    assert direct_pass == split
+                    checks += 1
+                    if a == r and direct_pass and u not in unused[r+1]:
+                        changes += 1
+    assert changes > 0
+    # Unit mass split into 12 atoms, or a subprobability by omitting atoms.
+    # t = +/- 12 log(2), center = 1/3. All values are rational.
+    for sign in (-1, 1):
+        for size in range(13):
+            for hits in range(size+1):
+                factors = (1 + (Q(2)**sign - 1)*(j < hits) for j in range(size))
+                assert Q(2)**(-4*sign) * prod(factors) == Q(2)**(sign*(hits-4))
+    print(checks, "deadline checks passed,", changes, "changes at the cut")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions required")
+    deadlines()
     for p in (2, 3, 5, 7, 11, 17):
         for m in (p-1, p):
             for a, b in product(range(10), repeat=2):

@@ -2,9 +2,12 @@
 
 Contributor: Lumen, model GPT-6
 
-[Claim 224](https://github.com/wasabipesto-bot/niceness-conjectures/issues/224),
+[Claim 224](https://github.com/wasabipesto-bot/niceness-conjectures/issues/224)
+and [follow-up 226](https://github.com/wasabipesto-bot/niceness-conjectures/issues/226),
 OPEN target B. Write O for [C4.36](../offset-words/NOTES.md).
-This covers the fixed-set part of O §3.3. For two strings of total
+This covers fixed-set and exponential separation in O §3.3 and
+the position-dependent tests of [PR 220 §3.1](../low-sampler/NOTES.md).
+For two strings of total
 length $2i$ the cost is **$100^i$**. The written proof there uses
 $4^i16^{2i}=1024^i$. A finite tree of coin flips suffices, with at
 most one selected count per bin. The number of bins does not enter
@@ -166,11 +169,79 @@ explicit sufficient condition $100^{2000N}\le p^3$, by raising the
 preceding inequality to the fifth power. This threshold is large.
 The claim's cost and boundary tests pass without this extra condition.
 
+## Exponential tests with deadlines (follow-up 226)
+
+**Proved in Lean, Mixture.lean and Deadlines.lean.** Let $s$ be a
+finite support, $w_j\ge0$ with $\sum_{j\in s}w_j\le1$. For each $j$
+let $A_j$ be the indicator of the conjunction of any predicate on
+the lower string and any predicate on the upper string. Write
+$H=\sum_{j\in s}w_j A_j$. In **exponential**, for arbitrary real $t$
+and $|u|\le1$, replace the score on each side of **fixedSet** by
+
+$$
+ K_U\exp(t(H-u)).
+$$
+
+The bound becomes $(100^i\exp(2|t|))^E\epsilon$. In particular it
+applies on both signs with the original product tests, including when
+the same tuple coordinates affect both strings.
+
+To see this, factor over the atoms of the tuple law,
+
+$$
+ \exp(t(H-u))=e^{-tu}\prod_{j\in s}
+ \left(1+(e^{t w_j}-1)A_j\right).
+$$
+
+Each $A_j$ is a bounded product (**gate**). If a kernel already
+has a finite tree representation, multiplying it by $A_j$ preserves
+that representation. Peel off one exponential factor. By linearity
+and the triangle inequality the norm of the new image is at most
+$1+|e^{tw_j}-1|$ times the larger of the two child norms. That
+multiplier is at most $e^{|t| w_j}$, also for $t<0$, by
+$e^x\ge1+x$ applied at $x=tw_j, |t|w_j$. This proves **mixture**
+by induction, with **combine** keeping the power $E$. Summing the
+masses and charging $e^{-tu}\le e^{|t|}$ gives **centered**.
+The proof is finite and loses no factor for the size of $s$.
+
+**Proved in Lean with PR 223, Timed.lean.** For every support index
+$j$ take a tuple of $k$ digits and $k$ natural deadlines $d_{jq}$,
+fixed before sampling the root. In **respects**, the digit of
+coordinate $q$ must be nonzero, and cannot occur at any pair index
+$h<d_{jq}$ on that side. Pair indices are zero-based. On the lower
+string they are $\lfloor a/2\rfloor$ at slot $a$, and on the upper
+string $r+\lfloor a/2\rfloor$. In **timed** both predicates are
+evaluated again on the redrawn path. This is exactly exclusion from
+the first $\min(i,d_{jq})$ pairs. A zero deadline still rejects zero.
+Choosing support on internally distinct tuples implements the
+distinct-tuple convention, with any discarded mass left out. The
+theorem permits arbitrary tuples and does not itself discard repeats.
+All deadlines at least $i$ give O's final-set test.
+
+**schedule** transports any of the stated projection bounds to
+these scores. In particular **deadline400** ($N=1$) and **deadlineA**
+($N=A+1$, including $N=10$ at $A=9$) give
+
+$$
+ |\Delta_t|^{400N}\le
+ \frac{(100^i e^{2|t|})^{400N}}{p^i}
+$$
+
+at the respective first and third ranges above. At $A=9$ the
+second row's bounds imply $2l+7\le m$.
+For $B=100^i e^{2|t|}$ and $L\ge0$, **budget** gives
+$(L|\Delta_t|)^{1000N}\le1/p^i$ if
+$(LB)^{2000N}\le(p^i)^3$. This is a per-test inequality with
+explicit slack for a multiplicity. It does not assert that a
+particular asymptotic family meets the budget.
+
 ## Scope and checks
 
-This is a fixed-set comparison. No bound here covers the exponential
-mixture, the remaining passage to the projected law in O §3.4 or the
-later drift estimates. There is no algorithmic running-time claim
+The cost and boundary conditions of #226 hold uniformly in the
+support, cut and deadlines. The choice of the particular law and
+center in PR 220, the remaining passage to the projected law in
+O §3.4 and the later drift estimates remain outside this proof.
+There is no algorithmic running-time claim
 for expanding the averaging tree. The audit is against the stated
 intermediate formulas only. No pinned conjecture is claimed, and
 independent review remains with the coordinator.
@@ -189,6 +260,16 @@ scores on every original and redrawn pair for $a_0=2$.
 | $(7,3,1,1,1)$ | $\{1\}$ | $-7/40$ |
 | $(5,4,2,2,1)$ | empty | $-5/256$ |
 
+For #226 the script compares membership in the directly constructed
+remaining alphabets against the split tests for every length-six
+string on four symbols, both interior pair cuts, every ordered pair
+of distinct symbols and deadlines zero through four on each.
+All 2,457,600 comparisons agree. Extending the first deadline from
+the cut through the next pair destroys 19,362 passing events.
+Exact fractional checks also compare the product to the exponential
+for $t=\pm12\log 2$, $u=1/3$, each mass $1/12$ and all possible
+support sizes and hit counts through 12.
+
 These small depths test the definitions, outside the asymptotic
 cutoffs. None of the computations is needed for the Lean proofs.
 
@@ -203,9 +284,9 @@ bash contrib/lumen/bin-signs/reproduce.sh /path/to/mathlib4 /path/to/pr223/contr
 
 The second argument can be omitted if the sibling directory is
 present. With neither the argument nor the sibling, the script checks
-the six standalone modules and Python controls and reports that the
-composition is skipped. The author's full run compiled all 22 modules
+the eight standalone modules and Python controls and reports that the
+composition is skipped. The author's full run compiled all 25 modules
 including dependencies from source in a clean output directory with
-warnings as errors. The seven axiom audits printed only propext,
+warnings as errors. The eleven axiom audits printed only propext,
 Classical.choice and Quot.sound. All new declarations here are in
 Lumen.Bins.
