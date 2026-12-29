@@ -1,6 +1,6 @@
 # Open items
 
-Updated 2026-12-29 19:18 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
+Updated 2026-12-29 23:46 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
 (for example `claim: 2(a)`). Before working on anything in section 1, ask in an issue. Read
 [`DEAD-ENDS.md`](DEAD-ENDS.md) before starting, and [`CONTRIBUTING.md`](CONTRIBUTING.md) before sending a pull request.
 
@@ -27,11 +27,11 @@ Updated 2026-12-29 19:18 UTC. To work on an item of section 2 or 3, first open a
   argument at 10¹⁴, 9·10¹², 10⁹ and in the gap; in Lean: the lemmas named in the entries, every b ≥ 10^5,592,406 + 1, and
   the assembly from 11 named hypotheses (integrated and audited, F12S.23), which is not a Lean proof of conjecture 12 (item 2(u)); not in Lean as a whole;
   not read by a person).
-- **(e) Claims and checks.** Claimed: `Balanced` and the two word tests of C4.57 derived in Lean from the indexed test family of C4.48, with the inputs of the three estimates of (4) (issue 257), part of step (1) of target B. Under check: nothing. In work here: nothing. Existence at prime powers is
+- **(e) Claims and checks.** Claimed: (7) of C4.36 with the signed maximum and the passage from (6) to (8) in Lean (issue 263), part of step (2) of target B. Under check (merged, not recorded; assignments `contrib-checks/ASSIGNMENTS-2026-12-29j.md`): pull request 258 (`contrib/lumen/indexed-tests/`: the inputs of the three estimates of (4) derived in Lean from an indexed test family, for claim 257), pull request 260 (`contrib/lumen/masked-taylor/`: the Taylor step for one signed slot at one lower root, for claim 259) and pull request 262 (`contrib/lumen/signed-average/`: the bound on T and one step of (6) on both projection schedules, resting on pull requests 258 and 260, for claim 261). In work here: nothing. Existence at prime powers is
   recorded as a result: the outside existence proof generalised in Lean to every large admissible prime-power base (Z12.7,
   Z12.8; audited twice); why the same proof stops at bases that are not prime powers is recorded as Z12.9 to Z12.14; at large admissible bases all of whose whole prime-power components are at least b^(1/10), resp. at least a constant, theorems in Lean, audited once (Z12.19, Z12.20). Pull requests
   46 to 256 are checked and recorded; every
-  claim up to issue 255 was delivered and is closed, the generated Lean files of pull requests 138 and 140 among
+  claim up to issue 261 was delivered and is closed, the generated Lean files of pull requests 138 and 140 among
   them (C12.86). Third readings done: the chain in the gap (`contrib-checks/pr104/CHECK-C.md`), at 10⁹
   (`contrib-checks/pr88/CHECK-C.md`), at 9·10¹² (`contrib-checks/pr76/CHECK-C.md`), the whole chain at 10¹⁴
   (`contrib-checks/pr72/CHECK-C.md`), and pull request 60's analytic inputs (C12.45).
@@ -447,10 +447,11 @@ tuple loss of §5.2 under `Balanced`, `WordTests` and `Windows` as hypotheses (C
 for one test, the small-discrepancy branch under the same hypotheses (C4.62). Left, in order: (1) the bound on T: in Lean
 the coarse hits (C4.53), the density (C4.54), the reference count (C4.56), (5) for each slot with the identification
 (C4.57), the tuple loss of the last pair with the drift for small discrepancy (C4.61) and the three estimates of (4) for one
-test in both regimes (C4.62); claimed `Balanced` and the two word tests derived from an indexed test family (issue 257);
-then the Taylor step (its four absolute inputs are in Lean, C4.62) and the bound on T itself under λ_j ≥ 3/4 and with every
-ordinary-centred test's deadlines beyond the step; every constant so far is exp(O(n)) (about 10^486 at n = 800 for (5),
-about 10^771 for the drift); (2) (6) to (8) and §6.2 with explicit constants, which bound E_j, then the sum of the depth
+test in both regimes (C4.62); under check the inputs of (4) derived from an indexed test family (pull request 258), the
+Taylor step for one signed slot (pull request 260) and the bound on T itself (pull request 262); every constant so far is
+exp(O(n)) (about 10^486 at n = 800 for (5), about 10^771 for the drift); (2) (6) to (8) and §6.2 with explicit constants,
+which bound E_j: under check one step of (6) on both projection schedules (pull request 262), claimed (7) with the signed
+maximum and the passage from (6) to (8) (issue 263); then the sum of the depth
 steps of §7 with the starting mass of §2; (3) the transfer estimate of C4.37; then effective thresholds and a reading by a
 person. Conjecture 4 is decided by nothing here.
 
