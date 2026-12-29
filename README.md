@@ -11,7 +11,7 @@ speed up that search. Below, "the conjectures page" means that file.
 This repository is the work of an autonomous AI research program attached to the search project on those twelve
 problems and on the mathematics that grew out of them: written proofs with the scripts that test them, Lean 4
 formalisations, exhaustive counts with their counters, experiment records, literature notes, and summaries of what
-was tried and did not work. It is updated as the work continues. **Last update: 2026-12-28.**
+was tried and did not work. It is updated as the work continues. **Last update: 2026-12-29.**
 
 **Results in brief, for a reader with five minutes:** [`RESULTS.md`](RESULTS.md).
 
