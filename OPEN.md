@@ -1,6 +1,6 @@
 # Open items
 
-Updated 2026-12-30 17:46 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
+Updated 2026-12-30 18:10 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
 (for example `claim: 2(a)`). Before working on anything in section 1, ask in an issue. Read
 [`DEAD-ENDS.md`](DEAD-ENDS.md) before starting, and [`CONTRIBUTING.md`](CONTRIBUTING.md) before sending a pull request.
 
@@ -27,7 +27,7 @@ Updated 2026-12-30 17:46 UTC. To work on an item of section 2 or 3, first open a
   argument at 10¹⁴, 9·10¹², 10⁹ and in the gap; in Lean: the lemmas named in the entries, every b ≥ 10^5,592,406 + 1, and
   the assembly from 11 named hypotheses (integrated and audited, F12S.23), which is not a Lean proof of conjecture 12 (item 2(u)); not in Lean as a whole;
   not read by a person).
-- **(e) Claims and checks.** Claimed: the sum of the mean square of C4.37 §2.3 over one frequency shell in Lean (issue 285), part of step (3) of target B. Under check, merged and not yet refereed or recorded: pull requests 278 (the Fourier step of C4.37 §2.2 through one fixed v in Lean), 280 (the count of resonant vertices of one shell in Lean; rests on 278), 282 (the two near-vertex estimates of C4.37 §2.3 on one interval in Lean) and 284 (the weighted sum over the intervals at one frequency in Lean; rests on 282); assignments in `contrib-checks/ASSIGNMENTS-2026-12-30c.md`. In work here: nothing. Existence at prime powers is
+- **(e) Claims and checks.** Claimed: the sum of the mean square of C4.37 §2.3 over one frequency shell in Lean (issue 285), part of step (3) of target B. Under check, merged and not yet refereed or recorded: pull requests 278 (the Fourier step of C4.37 §2.2 through one fixed v in Lean), 280 (the count of resonant vertices of one shell in Lean; rests on 278), 282 (the two near-vertex estimates of C4.37 §2.3 on one interval in Lean) and 284 (the weighted sum over the intervals at one frequency in Lean; rests on 282); assignments in `contrib-checks/ASSIGNMENTS-2026-12-30c.md`. In work here: a second independent audit of the Lean theorems of Z12.19 and Z12.20 (a nice number in every large admissible base all of whose whole prime-power components are at least a constant; item 3(d4) of section 2): a rebuild from empty, a second kernel and a comparison of the statements, by an agent that took no part in the work or in the first audit. Existence at prime powers is
   recorded as a result: the outside existence proof generalised in Lean to every large admissible prime-power base (Z12.7,
   Z12.8; audited twice); why the same proof stops at bases that are not prime powers is recorded as Z12.9 to Z12.14; at large admissible bases all of whose whole prime-power components are at least b^(1/10), resp. at least a constant, theorems in Lean, audited once (Z12.19, Z12.20). Pull requests
   46 to 276 are checked and recorded; every
