@@ -1,6 +1,6 @@
 # Open items
 
-Updated 2026-12-30 12:22 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
+Updated 2026-12-30 17:46 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
 (for example `claim: 2(a)`). Before working on anything in section 1, ask in an issue. Read
 [`DEAD-ENDS.md`](DEAD-ENDS.md) before starting, and [`CONTRIBUTING.md`](CONTRIBUTING.md) before sending a pull request.
 
@@ -27,7 +27,7 @@ Updated 2026-12-30 12:22 UTC. To work on an item of section 2 or 3, first open a
   argument at 10¹⁴, 9·10¹², 10⁹ and in the gap; in Lean: the lemmas named in the entries, every b ≥ 10^5,592,406 + 1, and
   the assembly from 11 named hypotheses (integrated and audited, F12S.23), which is not a Lean proof of conjecture 12 (item 2(u)); not in Lean as a whole;
   not read by a person).
-- **(e) Claims and checks.** Claimed: the Fourier step of the transfer estimate (C4.37 §2.2: a Fejér majorant and the finite inequality for the number of phases near an integer) in Lean (issue 277), part of step (3) of target B. Under check: nothing. In work here: nothing. Existence at prime powers is
+- **(e) Claims and checks.** Claimed: the sum of the mean square of C4.37 §2.3 over one frequency shell in Lean (issue 285), part of step (3) of target B. Under check, merged and not yet refereed or recorded: pull requests 278 (the Fourier step of C4.37 §2.2 through one fixed v in Lean), 280 (the count of resonant vertices of one shell in Lean; rests on 278), 282 (the two near-vertex estimates of C4.37 §2.3 on one interval in Lean) and 284 (the weighted sum over the intervals at one frequency in Lean; rests on 282); assignments in `contrib-checks/ASSIGNMENTS-2026-12-30c.md`. In work here: nothing. Existence at prime powers is
   recorded as a result: the outside existence proof generalised in Lean to every large admissible prime-power base (Z12.7,
   Z12.8; audited twice); why the same proof stops at bases that are not prime powers is recorded as Z12.9 to Z12.14; at large admissible bases all of whose whole prime-power components are at least b^(1/10), resp. at least a constant, theorems in Lean, audited once (Z12.19, Z12.20). Pull requests
   46 to 276 are checked and recorded; every
@@ -510,9 +510,10 @@ class 2: one step of (6) (C4.65), (7), (8) and the delayed bound (C4.66), the ex
 steps of §7 (C4.67), the starting potential (C4.68) and the lower bound on the starting mass (C4.70), so that the mass at
 every depth 1 ≤ s ≤ pR/8 is at least 5/8 and at least 1 − 12·p^(−1/5), and the passage to a count of classes with (Y0) on an
 unbounded family of bases (C4.71), all from log p of about 10^777 at n = 800, beyond any computation; (3) the transfer
-estimate of C4.37: in Lean its two estimates of §2.1 and the single-piece bound of §2.3 (C4.72, C4.73); claimed its §2.2
-(issue 277); open: the partition into pieces and the near-vertex argument, the sum over pieces, (1), (2) and (5) of C4.37
-and its thresholds; then the assembly (C4.36 §8 and C4.41 are written, not Lean), effective thresholds and a reading by a
+estimate of C4.37: in Lean its two estimates of §2.1 and the single-piece bound of §2.3 (C4.72, C4.73); delivered in pull
+requests 278, 280, 282 and 284, under check, not recorded: the resonance count of §2.2, the near-vertex estimates and the
+sum over the intervals at one frequency of §2.3; claimed: the sum over one frequency shell (issue 285); open: the sum over
+the dyadic scales, (1), (2) and (5) of C4.37 and its thresholds; then the assembly (C4.36 §8 and C4.41 are written, not Lean), effective thresholds and a reading by a
 person. Every constant so far is exp(O(n)) (about 10^486 at n = 800 for (5), about 10^771 for the drift, about 10^775 for
 the coefficient of (6)), and the threshold for (8) and what follows it is log p of about 10^777. Conjecture 4 is decided by
 nothing here.
