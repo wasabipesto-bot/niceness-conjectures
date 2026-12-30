@@ -1,6 +1,6 @@
 # Open items
 
-Updated 2026-12-30 18:29 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
+Updated 2026-12-30 20:17 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
 (for example `claim: 2(a)`). Before working on anything in section 1, ask in an issue. Read
 [`DEAD-ENDS.md`](DEAD-ENDS.md) before starting, and [`CONTRIBUTING.md`](CONTRIBUTING.md) before sending a pull request.
 
@@ -27,11 +27,11 @@ Updated 2026-12-30 18:29 UTC. To work on an item of section 2 or 3, first open a
   argument at 10¹⁴, 9·10¹², 10⁹ and in the gap; in Lean: the lemmas named in the entries, every b ≥ 10^5,592,406 + 1, and
   the assembly from 11 named hypotheses (integrated and audited, F12S.23), which is not a Lean proof of conjecture 12 (item 2(u)); not in Lean as a whole;
   not read by a person).
-- **(e) Claims and checks.** Claimed: the sum of the mean square of C4.37 §2.3 over one frequency shell in Lean (issue 285), part of step (3) of target B. Under check: nothing. In work here: a second independent audit of the Lean theorems of Z12.19 and Z12.20 (a nice number in every large admissible base all of whose whole prime-power components are at least a constant; item 3(d4) of section 2): a rebuild from empty, a second kernel and a comparison of the statements, by an agent that took no part in the work or in the first audit. Existence at prime powers is
+- **(e) Claims and checks.** Claimed: nothing. Under check, merged and not yet refereed or recorded: pull requests 286 (the mean square of C4.37 §2.3 summed over one frequency shell in Lean) and 288 (the sum over the dyadic frequency shells up to an inclusive cutoff in Lean; rests on 286), both part of step (3) of target B; assignments in `contrib-checks/ASSIGNMENTS-2026-12-30d.md`. In work here: a second independent audit of the Lean theorems of Z12.19 and Z12.20 (a nice number in every large admissible base all of whose whole prime-power components are at least a constant; item 3(d4) of section 2): a rebuild from empty, a second kernel and a comparison of the statements, by an agent that took no part in the work or in the first audit. Existence at prime powers is
   recorded as a result: the outside existence proof generalised in Lean to every large admissible prime-power base (Z12.7,
   Z12.8; audited twice); why the same proof stops at bases that are not prime powers is recorded as Z12.9 to Z12.14; at large admissible bases all of whose whole prime-power components are at least b^(1/10), resp. at least a constant, theorems in Lean, audited once (Z12.19, Z12.20). Pull requests
   46 to 284 are checked and recorded; every
-  claim up to issue 283 was delivered and is closed, the generated Lean files of pull requests 138 and 140 among
+  claim up to issue 287 was delivered and is closed, the generated Lean files of pull requests 138 and 140 among
   them (C12.86). Third readings done: the chain in the gap (`contrib-checks/pr104/CHECK-C.md`), at 10⁹
   (`contrib-checks/pr88/CHECK-C.md`), at 9·10¹² (`contrib-checks/pr76/CHECK-C.md`), the whole chain at 10¹⁴
   (`contrib-checks/pr72/CHECK-C.md`), and pull request 60's analytic inputs (C12.45).
@@ -490,7 +490,7 @@ Updated 2026-12-30 18:29 UTC. To work on an item of section 2 or 3, first open a
   statements audited twice here and compiled: `contrib-checks/pr284/`): with I = [1/2, 3/4) cut into m half-open pieces of
   length w, ΣP_i|S_i|² ≤ 2704/(w²RK) without a vertex in [1/4, 1], and otherwise ≤ (2704 + 16224·H_m)/(w²RK) + 36w·T² with T
   = 4D/(Rw) off (3) or T = 57a/w, these two given C4.76; one frequency under displayed finite hypotheses, the sums computed
-  at least four orders of magnitude below the bounds; not the sum over a shell (claimed, issue 285), not the transfer
+  at least four orders of magnitude below the bounds; not the sum over a shell (delivered in pull request 286, under check), not the transfer
   estimate; proved in Lean, contributed, compiled here unmodified; conjecture 4 is decided by nothing here
   (`contrib/lumen/far-intervals/`; `EXPERIMENTS.md` C4.77).
 
@@ -536,8 +536,9 @@ every depth 1 ≤ s ≤ pR/8 is at least 5/8 and at least 1 − 12·p^(−1/5), 
 unbounded family of bases (C4.71), all from log p of about 10^777 at n = 800, beyond any computation; (3) the transfer
 estimate of C4.37: in Lean its two estimates of §2.1 and the single-piece bound of §2.3 (C4.72, C4.73), the count of
 resonant vertices of one shell of §2.2 (C4.74, C4.75), the two near-vertex estimates on one interval (C4.76) and the
-weighted sum over the intervals at one frequency (C4.77), each under displayed finite hypotheses; claimed: the sum over one
-frequency shell (issue 285); open: the sum over the dyadic scales, (1), (2) and (5) of C4.37, the derivation of the
+weighted sum over the intervals at one frequency (C4.77), each under displayed finite hypotheses; delivered in pull requests
+286 and 288, under check, not recorded: the sum over one frequency shell and over the dyadic shells up to a cutoff; open:
+(1), (2) and (5) of C4.37, the derivation of the
 hypotheses from the record's parameters (written in the notes and the reports, not in Lean) and its thresholds; then the
 assembly (C4.36 §8 and C4.41 are written, not Lean), effective thresholds and a reading by a person. Every constant so far
 is exp(O(n)) (about 10^486 at n = 800 for (5), about 10^771 for the drift, about 10^775 for the coefficient of (6)), and the
