@@ -1,6 +1,6 @@
 # Open items
 
-Updated 2026-12-31 12:26 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
+Updated 2026-12-31 17:47 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
 (for example `claim: 2(a)`). Before working on anything in section 1, ask in an issue. Read
 [`DEAD-ENDS.md`](DEAD-ENDS.md) before starting, and [`CONTRIBUTING.md`](CONTRIBUTING.md) before sending a pull request.
 
@@ -27,7 +27,7 @@ Updated 2026-12-31 12:26 UTC. To work on an item of section 2 or 3, first open a
   argument at 10¹⁴, 9·10¹², 10⁹ and in the gap; in Lean: the lemmas named in the entries, every b ≥ 10^5,592,406 + 1, and
   the assembly from 11 named hypotheses (integrated and audited, F12S.23), which is not a Lean proof of conjecture 12 (item 2(u)); not in Lean as a whole;
   not read by a person).
-- **(e) Claims and checks.** Claimed: issue 309 (the cost of freezing the time argument in the translation average of C4.37 §3 and the reduction to display (6) on the sample, in Lean; part of step (3) of target B). Under check: nothing. In work here: nothing. Existence at prime powers is
+- **(e) Claims and checks.** Claimed: issue 313 (the check of the record's parameters and the assembly of a sampled form of display (6) of C4.37 §3 for the translated digit polynomial, in Lean; part of step (3) of target B). Under check: pull requests 310 and 312 (the first Cauchy–Schwarz step, the cost of freezing the time and the return to the sample, ending in a sampled form of display (6); and a bound for the sampled response at one frequency, offered in place of the high-mode paragraph; both in Lean, both for C4.37 §3, on a route that stays on the sample and differs from the record's passage to an integral; merged 2026-12-31, compiled and refereed twice here before anything is recorded; claims 309 and 311). In work here: nothing. Existence at prime powers is
   recorded as a result: the outside existence proof generalised in Lean to every large admissible prime-power base (Z12.7,
   Z12.8; audited twice); why the same proof stops at bases that are not prime powers is recorded as Z12.9 to Z12.14; at large admissible bases all of whose whole prime-power components are at least b^(1/10), resp. at least a constant, theorems in Lean, audited twice (Z12.19, Z12.20). Pull requests
   46 to 308 are checked and recorded; every
@@ -643,10 +643,14 @@ paragraphs of §3 (C4.85, given C4.82 and C4.84), its Fourier form with sampled 
 low-frequency estimate of the fifth paragraph under cancellation on parents (C4.87, given C4.86 and C4.81), that
 cancellation and a prepared test for the difference of a digit test and its parent average (C4.88, given C4.85 to C4.87),
 and, for any trigonometric polynomial bounded by two, the translation average, its square with its mean, and display (4) at
-arbitrary frozen times (C4.89, given C4.81; not the freezing step); claimed: the cost of freezing and the reduction to
-display (6) on the sample (issue 309); open and unclaimed, in the order of §3: the translation of the sample with its end
-loss and Taylor error (third paragraph), the first Cauchy–Schwarz step, the unfreezing and the replacement of Pr(J) by w/|I|
-(fourth paragraph), the high-mode estimate (sixth paragraph), the assembly of display (6) and of (5); then (1) of C4.37;
+arbitrary frozen times (C4.89, given C4.81; not the freezing step); under check, on a route that stays on the sample
+(not the record's passage to an integral over t): the first Cauchy–Schwarz step, the cost of freezing and a sampled form of
+display (6) (pull request 310) and a bound for the sampled response at the high modes (pull request 312); claimed: the check
+of the record's parameters and the assembly of the sampled form (issue 313); open and unclaimed, in the order of §3: the
+translation of the sample with its end loss and Taylor error (third paragraph), and the assembly of (5) from the smoothing
+bound, that translation and the bound for the translated average; then (1) of C4.37; the record's own unfreezing with
+continuous measure, the replacement of Pr(J) by w/|I| and display (6) as an integral are not proved (the sampled route would
+not need them);
 also open: the identification of the Riemann-sum mean with the normalised integral (on paper) and its thresholds; then the
 assembly (C4.36 §8 and C4.41 are written, not Lean), effective thresholds and a reading by a person. Every constant so far
 is exp(O(n)) (about 10^486 at n = 800 for (5), about 10^771 for the drift, about 10^775 for the coefficient of (6)), and the
