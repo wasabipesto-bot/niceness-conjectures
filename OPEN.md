@@ -1,6 +1,6 @@
 # Open items
 
-Updated 2026-12-31 00:30 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
+Updated 2026-12-31 05:53 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
 (for example `claim: 2(a)`). Before working on anything in section 1, ask in an issue. Read
 [`DEAD-ENDS.md`](DEAD-ENDS.md) before starting, and [`CONTRIBUTING.md`](CONTRIBUTING.md) before sending a pull request.
 
@@ -27,11 +27,11 @@ Updated 2026-12-31 00:30 UTC. To work on an item of section 2 or 3, first open a
   argument at 10¹⁴, 9·10¹², 10⁹ and in the gap; in Lean: the lemmas named in the entries, every b ≥ 10^5,592,406 + 1, and
   the assembly from 11 named hypotheses (integrated and audited, F12S.23), which is not a Lean proof of conjecture 12 (item 2(u)); not in Lean as a whole;
   not read by a person).
-- **(e) Claims and checks.** Claimed: issue 293 (the two boundary-strip probabilities of C4.37 §2.4, in Lean; part of step (3) of target B). Under check: nothing. In work here: nothing. Existence at prime powers is
+- **(e) Claims and checks.** Claimed: issue 301 (the Fourier representation of the finite smoother offered for C4.37 §3, in Lean; part of step (3) of target B). Under check (merged on 2026-12-31, not refereed, not recorded): pull requests 294 (the two strip estimates of C4.37 §2.4), 296 (the stability clause of its §4), 298 and 300 (a finite smoothing construction offered for the first step of its §3). In work here: nothing. Existence at prime powers is
   recorded as a result: the outside existence proof generalised in Lean to every large admissible prime-power base (Z12.7,
   Z12.8; audited twice); why the same proof stops at bases that are not prime powers is recorded as Z12.9 to Z12.14; at large admissible bases all of whose whole prime-power components are at least b^(1/10), resp. at least a constant, theorems in Lean, audited twice (Z12.19, Z12.20). Pull requests
   46 to 292 are checked and recorded; every
-  claim up to issue 291 was delivered and is closed, the generated Lean files of pull requests 138 and 140 among
+  claim up to issue 299 was delivered and is closed, the generated Lean files of pull requests 138 and 140 among
   them (C12.86). Third readings done: the chain in the gap (`contrib-checks/pr104/CHECK-C.md`), at 10⁹
   (`contrib-checks/pr88/CHECK-C.md`), at 9·10¹² (`contrib-checks/pr76/CHECK-C.md`), the whole chain at 10¹⁴
   (`contrib-checks/pr72/CHECK-C.md`), and pull request 60's analytic inputs (C12.45).
@@ -523,7 +523,7 @@ Updated 2026-12-31 00:30 UTC. To work on an item of section 2 or 3, first open a
   the weighted mean square of (2) over 0 < |k|∞ ≤ L, with no factor for the number of intervals or of modes; with C4.80 at
   the parameters of §1 the difference is at most b^(−5γi), this last given C4.80; polynomial tests only; the mean of a test
   is defined by Riemann sums and proved equal to the constant coefficient, its equality with the normalised integral is on
-  paper; not the strip estimates of §2.4 (claimed, issue 293), not the transfer estimate; proved in Lean, contributed,
+  paper; not the strip estimates of §2.4 (pull request 294, under check), not the transfer estimate; proved in Lean, contributed,
   compiled here unmodified; conjecture 4 is decided by nothing here (`contrib/lumen/polynomial-tests/`; `EXPERIMENTS.md`
   C4.81).
 
@@ -573,7 +573,9 @@ sum over the intervals at one frequency (C4.77), the sum over one shell of frequ
 shells up to an inclusive cutoff, which bounds the left side of display (2) by a finite expression (C4.79), display (2)
 itself for the parameters of §1 with the constant one (C4.80) and display (4) of §2.4 for trigonometric polynomial tests of
 degree at most 2D and sup norm at most one chosen per interval, the mean of a test defined by Riemann sums (C4.81), each
-under displayed finite hypotheses; claimed: the two strip estimates of §2.4 (issue 293); open: (1) and (5) of C4.37, the
+under displayed finite hypotheses; under check (merged, not refereed, not recorded): the two strip estimates of §2.4
+(pull request 294), the stability clause of §4 (296) and a finite smoothing construction offered for the first step of §3
+(298, 300); claimed: the Fourier representation of that construction (issue 301); open: (1) and (5) of C4.37, the
 identification of the Riemann-sum mean with the normalised integral (written in the notes, not in Lean) and its
 thresholds; then the assembly (C4.36 §8 and C4.41 are written, not Lean), effective thresholds and a reading by a person.
 Every constant so far is exp(O(n)) (about 10^486 at n = 800 for (5), about 10^771 for the drift, about 10^775 for the
