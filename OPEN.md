@@ -1,6 +1,6 @@
 # Open items
 
-Updated 2026-12-31 06:24 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
+Updated 2026-12-31 11:48 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
 (for example `claim: 2(a)`). Before working on anything in section 1, ask in an issue. Read
 [`DEAD-ENDS.md`](DEAD-ENDS.md) before starting, and [`CONTRIBUTING.md`](CONTRIBUTING.md) before sending a pull request.
 
@@ -27,7 +27,7 @@ Updated 2026-12-31 06:24 UTC. To work on an item of section 2 or 3, first open a
   argument at 10¹⁴, 9·10¹², 10⁹ and in the gap; in Lean: the lemmas named in the entries, every b ≥ 10^5,592,406 + 1, and
   the assembly from 11 named hypotheses (integrated and audited, F12S.23), which is not a Lean proof of conjecture 12 (item 2(u)); not in Lean as a whole;
   not read by a person).
-- **(e) Claims and checks.** Claimed: issue 301 (the Fourier representation of the finite smoother offered for C4.37 §3, in Lean; part of step (3) of target B). Under check: nothing. In work here: nothing. Existence at prime powers is
+- **(e) Claims and checks.** Claimed: issue 309 (the cost of freezing the time argument in the translation average of C4.37 §3 and the reduction to display (6) on the sample, in Lean; part of step (3) of target B). Under check: pull requests 302, 304, 306 and 308 (the Fourier form of the finite smoother of C4.85, a low-frequency estimate under cancellation on every parent square, that cancellation for the difference of a digit test and its parent average, and the translation average with its square, all in Lean and all for C4.37 §3; merged 2026-12-31, compiled and refereed twice here before anything is recorded; claims 301, 303, 305 and 307). In work here: nothing. Existence at prime powers is
   recorded as a result: the outside existence proof generalised in Lean to every large admissible prime-power base (Z12.7,
   Z12.8; audited twice); why the same proof stops at bases that are not prime powers is recorded as Z12.9 to Z12.14; at large admissible bases all of whose whole prime-power components are at least b^(1/10), resp. at least a constant, theorems in Lean, audited twice (Z12.19, Z12.20). Pull requests
   46 to 300 are checked and recorded; every
@@ -553,7 +553,7 @@ Updated 2026-12-31 06:24 UTC. To work on an item of section 2 or 3, first open a
   half-open squares of side b^(−m), under the hypotheses of display (2), the grid means of G·F and G·f differ by at most (64 +
   36π²)·b^(−γi/2) for every multiplier of modulus at most one, this last given C4.82 and C4.84; a different function from
   the record's F: that it is a trigonometric polynomial, its coefficients, Σ|F̂|² ≤ 4 and the later steps of §3 are not
-  proved for it (claimed, issue 301); the range of its end statements as C4.82; proved in Lean, contributed, compiled here
+  proved for it (under check, pull request 302); the range of its end statements as C4.82; proved in Lean, contributed, compiled here
   unmodified; conjecture 4 is decided by nothing here (`contrib/lumen/product-smoothing/`; `EXPERIMENTS.md` C4.85).
 
 ## 2. Open and unclaimed, nearest first (a judgement)
@@ -605,8 +605,8 @@ degree at most 2D and sup norm at most one chosen per interval, the mean of a te
 strip estimates of §2.4 with the constant 9π² (C4.82) and the cost of the stability requirement of §4 after division by p_d
 (C4.83; not the stable form of (1)), each under displayed finite hypotheses; besides, for the first step of §3, a finite
 smoothing construction that is not the record's convolution: Fejér weights on a grid of nodes (C4.84) and their product with
-a sup bound, a Lipschitz bound and the change of the weighted grid mean (C4.85, given C4.82 and C4.84); claimed: the Fourier
-representation of that construction (issue 301); open: (1) and (5) of C4.37, the rest of §3 for either construction, the
+a sup bound, a Lipschitz bound and the change of the weighted grid mean (C4.85, given C4.82 and C4.84); under check: the Fourier
+representation of that construction (pull request 302) and three further parts of §3 for it (pull requests 304, 306, 308); claimed: the freezing step (issue 309); open: (1) and (5) of C4.37, the rest of §3 for either construction, the
 identification of the Riemann-sum mean with the normalised integral (written in the notes, not in Lean) and its thresholds;
 then the assembly (C4.36 §8 and C4.41 are written, not Lean), effective thresholds and a reading by a person. Every constant
 so far is exp(O(n)) (about 10^486 at n = 800 for (5), about 10^771 for the drift, about 10^775 for the coefficient of (6)),
