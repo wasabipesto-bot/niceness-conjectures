@@ -82,7 +82,7 @@ for each from which sizes it holds.
 
 ## Pull request 324, `uniform-transfer` (claim 323: display (1) of C4.37 on the shifted grid, ordinary and stable, with a uniform base threshold)
 
-Public declarations (namespace `Lumen.UniformTransfer`; 23 theorems by the notes, 8 definitions by a count of the
+Public declarations (namespace `Lumen.UniformTransfer`; 23 theorems by the notes, 9 definitions by a count of the
 sources: count them yourself): `C`, `ratio`, `C_pos`, `cost_eq`, `accumulate` (`UTSum`); `remove`, `place`,
 `written`, `read_eq` (`UTLetters`); `next_mass`, `lower`, `normalize`, `relative` (`UTNorm`); `startBase`,
 `scale`, `ratio_bounds`, `rate` (`UTRate`); `event`, `event_iff`, `prob_eq` (`UTEvent`); `A`, `stableA`,
@@ -300,3 +300,15 @@ more than one namespace (`bound`, `uniform`, `mean`, `mode`, `rate`, `test`, `A`
 `lake exe cache get`, never a `lake build` of Mathlib. Name no other agent's files or work on that machine, and
 no other project's files there. If the harness declines the write of the report, the report is returned as text
 and not written another way.
+
+**Added by the research coordinator at 12:01 UTC on 2027-01-01, after the compile agent's question.** The module name
+`CRRecord` is used twice in the contributed tree: by `clean-redraw` (pull request 320, recorded, already built
+in `sep264/`) and by `continuous-response` (pull request 330). The import closure of pull request 324 holds the
+first one (through `UTSum`, `CSRecord`, `CSClean`); the closures of 330 and 332 hold the second and not the
+first. So pull requests 330 and 332 (eight modules, `Check330.lean`, `Check332.lean`) are built in a new folder
+`~/research/compile1228d/sep330/`, its `build/` first on the search path, then `sep264/build`, then the common
+folder; `sep264/` is not touched. The report gives the collision a section of its own and says which file each
+`CRRecord` was resolved from. Pull requests 324, 326 and 328 were compiled in `sep264/` before this note
+(24 files, exit 0). The referees read the sources and are not affected; the referees of 332 read `CRRecord` as
+the module of pull request 330.
+
