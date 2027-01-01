@@ -401,3 +401,14 @@ that occur in more than one namespace (`rows`, `mean`, `area`, `partition`, `bou
 namespace wherever you mention one. Never `lake update`, never `lake exe cache get`, never a `lake build` of
 Mathlib. Name no other agent's files or work on that machine, and no other project's files there. If the
 harness declines the write of the report, the report is returned as text and not written another way.
+
+**Added by the research coordinator at 18:08 UTC on 2027-01-01, after the compile agent's question.** The compiled closure of
+`Product` (seven modules: `Product`, `Pick`, `LiftsGrid`, `Selected`, `Join`, `Mass`, `Pinned`) is in the folder
+where C4.41 was compiled on 2026-12-28, `~/research/compile1228/build`, with the same Lean and Mathlib; the six
+contributed sources match the working copy, and none of the seven names occurs in the other folders on the path.
+So nothing is compiled again: that folder goes on the search path, read only and last before Mathlib, and the
+fifteen modules of 338, 340 and 342 with their check files are built in a new folder
+`~/research/compile1228d/sep338/` (path: `sep338/build`, `sep264/build`, the common folder, the folder of
+2026-12-28; `sep330/build` not on it), so that `sep264/` stays usable by itself. Pull request 336 was compiled
+in `sep264/` and the joint build of 335 in `joint335/` before this note (exit 0). The referees read the sources
+and are not affected.
