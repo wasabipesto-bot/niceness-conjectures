@@ -1,6 +1,6 @@
 # Open items
 
-Updated 2027-01-01 18:37 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
+Updated 2027-01-01 23:53 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
 (for example `claim: 2(a)`). Before working on anything in section 1, ask in an issue. Read
 [`DEAD-ENDS.md`](DEAD-ENDS.md) before starting, and [`CONTRIBUTING.md`](CONTRIBUTING.md) before sending a pull request.
 
@@ -27,7 +27,7 @@ Updated 2027-01-01 18:37 UTC. To work on an item of section 2 or 3, first open a
   argument at 10¹⁴, 9·10¹², 10⁹ and in the gap; in Lean: the lemmas named in the entries, every b ≥ 10^5,592,406 + 1, and
   the assembly from 11 named hypotheses (integrated and audited, F12S.23), which is not a Lean proof of conjecture 12 (item 2(u)); not in Lean as a whole;
   not read by a person).
-- **(e) Claims and checks.** Claimed: issue 343 (for target B's assembly: the digit event at a fixed depth, from continuous measure to the shifted grid of C4.41 §5 on the wide window, with an explicit error). Filed and not yet looked at here: pull requests 344, 346, 348, 350 and 352 and the claims 345, 347, 349, 351 and 353; nothing of them is merged, checked or recorded. Under check: nothing. In work here: nothing. Existence at prime powers is
+- **(e) Claims and checks.** Claimed: issue 353 (for the positive start of C4.38 §2: the count of first-level cells against thresholds that move with the slope, its §2.1 and §2.2, from the first-level counts offered in pull request 352). Under check: pull requests 344 (`grid-start`: the discretisation of the start on the shifted grid, claim 343), 346 (`parent-phases`, claim 345), 348 (`weighted-parents`, claim 347), 350 (`phase-intervals`, claim 349) and 352 (`first-level`, claim 351), merged at 23:43 UTC on 2027-01-01; they are not yet compiled here or refereed, and nothing of them is recorded; the claims 343 to 351 are closed as delivered. In work here: nothing. Existence at prime powers is
   recorded as a result: the outside existence proof generalised in Lean to every large admissible prime-power base (Z12.7,
   Z12.8; audited twice); why the same proof stops at bases that are not prime powers is recorded as Z12.9 to Z12.14; at b = 2ℓ (ℓ ≢ 3 mod 5) every large base has a nice number as a Lean theorem with two named hypotheses (audited), each proved on paper and refereed by AI referees; not a Lean proof of existence; no person has read the paper parts; no effective threshold (Z12.22), the hypotheses being Z12.21 (proved on paper; refereed by AI referees (the major arcs, the minor arcs and the assembly each twice); not in Lean) and Z12.11 (proved on paper, refereed twice, not in Lean); at large admissible bases all of whose whole prime-power components are at least b^(1/10), resp. at least a constant, theorems in Lean, audited twice (Z12.19, Z12.20). Pull requests
   46 to 342 are checked and recorded; every
@@ -802,7 +802,9 @@ given C4.41; the lower count a hypothesis, false at every small size decided); f
 on that window to the lower count, with C4.97's ordinary transfer widened to alphabets with b + 4d ≤ 2#Z + 2 (C4.104; both
 hypotheses); the sizes of §5 (3) and (8) and the link to the prefix count (C4.105; nothing below b > 2^12800); **open and
 unclaimed, the two inputs they assume: the one-step estimate on [1/2, 199/200) for alphabets with 7s of 10s digits, and the
-positive uniform start in continuous measure**; claimed, the discretisation of the start (issue 343); then effective
+positive uniform start in continuous measure**; offered and under check, not recorded: the discretisation of the start (pull request 344) and four finite steps towards
+§2.2 and §2.3 of the written start of C4.38 (pull requests 346 to 352); claimed, the moving thresholds of its §2.1 and §2.2
+(issue 353); then effective
 thresholds and a reading by a person. Every constant so far is exp(O(n)) (about 10^486 at n = 800 for (5), about 10^771 for
 the drift, about 10^775 for the coefficient of (6)), and the threshold for (8) and what follows it is log p of about 10^777.
 Conjecture 4 is decided by nothing here.
