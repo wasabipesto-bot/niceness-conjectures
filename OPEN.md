@@ -1,6 +1,6 @@
 # Open items
 
-Updated 2027-01-02 00:38 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
+Updated 2027-01-02 05:53 UTC. To work on an item of section 2 or 3, first open an issue titled `claim: <item>`
 (for example `claim: 2(a)`). Before working on anything in section 1, ask in an issue. Read
 [`DEAD-ENDS.md`](DEAD-ENDS.md) before starting, and [`CONTRIBUTING.md`](CONTRIBUTING.md) before sending a pull request.
 
@@ -27,7 +27,7 @@ Updated 2027-01-02 00:38 UTC. To work on an item of section 2 or 3, first open a
   argument at 10¹⁴, 9·10¹², 10⁹ and in the gap; in Lean: the lemmas named in the entries, every b ≥ 10^5,592,406 + 1, and
   the assembly from 11 named hypotheses (integrated and audited, F12S.23), which is not a Lean proof of conjecture 12 (item 2(u)); not in Lean as a whole;
   not read by a person).
-- **(e) Claims and checks.** Claimed: issue 353 (for the positive start of C4.38 §2: the count of first-level cells against thresholds that move with the slope, its §2.1 and §2.2, from the first-level counts of C4.110). Filed and not yet looked at here: pull requests 354, 356, 358 and 360 and the claims 355, 357, 359 and 361 (their titles name the moving thresholds, the long-cell tests, the first-level lower count, the forbidden first digits and the first-digit starting mass of C4.38 §2.1 and §2.2); nothing of them is merged, checked or recorded, and nothing is said here about their content. Under check: nothing. In work here: nothing. Existence at prime powers is
+- **(e) Claims and checks.** Claimed: issue 373 (for the positive start of C4.38 §2: a uniform gap of the slow slope below 1 along the tree of its §2.4, by a trim of the first level around the split at t = 2/3). Under check: pull requests 354, 356, 358, 360, 362, 364, 366, 368, 370 and 372 (one chain on C4.110, C4.109 and C4.106, on C4.38 §2.1, §2.2 and §2.4; their notes name the moving thresholds, the long cells of curved units, the first-level count, the forbidden first digits, a first-digit start in continuous measure, and for the children of one parent the slow and fast counts, their matching, the repeats and the nested portions), merged at 05:45 UTC on 2027-01-02; not yet compiled here or refereed, nothing of them is recorded, and nothing is said here about whether they are right; the claims 353 to 371 are closed as delivered. In work here: nothing. Existence at prime powers is
   recorded as a result: the outside existence proof generalised in Lean to every large admissible prime-power base (Z12.7,
   Z12.8; audited twice); why the same proof stops at bases that are not prime powers is recorded as Z12.9 to Z12.14; at b = 2ℓ (ℓ ≢ 3 mod 5) every large base has a nice number as a Lean theorem with two named hypotheses (audited), each proved on paper and refereed by AI referees; not a Lean proof of existence; no person has read the paper parts; no effective threshold (Z12.22), the hypotheses being Z12.21 (proved on paper; refereed by AI referees (the major arcs, the minor arcs and the assembly each twice); not in Lean) and Z12.11 (proved on paper, refereed twice, not in Lean); at large admissible bases all of whose whole prime-power components are at least b^(1/10), resp. at least a constant, theorems in Lean, audited twice (Z12.19, Z12.20). Pull requests
   46 to 352 are checked and recorded; every
@@ -852,10 +852,11 @@ C4.104 and C4.105; the continuous bound a hypothesis); **open, the two inputs th
 on the wide window [1/2, 199/200) for alphabets with 7s of 10s digits (C4.96 has it on [1/2, 3/4)): unclaimed. (ii) The
 positive uniform start in continuous measure (C4.38 §2, written only): in Lean, the first sentence of its §2.2 (C4.110) and
 a finite form of the weighted sentence of its §2.3 for the parents of one scale and one fixed mask (C4.109, given C4.108 and
-C4.107), none with content at a reachable size; claimed, the thresholds that move with the slope in §2.1 and §2.2 (issue
-353); unclaimed: the count of long cells, the forbidden digits and the same-pair repeat of §2.2, the passage from C4.109 to
-§2.4 (which parents are long and their count against the exceptional set, finitely many masks and both orders, the boundary
-cells), and the induction of §2.4**; then effective thresholds and a reading by a person. Every constant so far is exp(O(n))
+C4.107), none with content at a reachable size; under check and not recorded (pull requests 354 to
+372, see 1(e)): contributions on the thresholds that move with the slope, the count of long cells, the forbidden digits and
+the same-pair repeat of §2.1 and §2.2, a start at depth one, and local steps of §2.4 for the children of one parent;
+claimed, the slope gap along the tree near the split at t = 2/3 (issue 373); unclaimed: the count of exceptional parents
+over the tree and the induction of §2.4 through a fixed depth**; then effective thresholds and a reading by a person. Every constant so far is exp(O(n))
 (about 10^486 at n = 800 for (5), about 10^771 for the drift, about 10^775 for the coefficient of (6)), and the threshold
 for (8) and what follows it is log p of about 10^777. Conjecture 4 is decided by nothing here.
 
